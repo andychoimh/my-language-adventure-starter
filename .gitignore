@@ -1,0 +1,54 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Private progress API token
+.progress-api.json
+.last-daily-stocktake.json
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.wrangler/
+*.tar.gz
+
+# Exclude raw interview audio recordings
+*.qta
+*.wav
+*.m4a
+*.mp3
+.webhook-signing-secret
+
+# Local digest preference link secret
+.digest-pref-secret
+
+# Family config is private to each family; keep the example only
+family-config.json
+*.polished
+
+# QA gate local files
+.privacy-denylist.json
+.qa-eval/
+.qa-playbook/

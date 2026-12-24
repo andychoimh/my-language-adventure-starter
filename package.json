@@ -1,0 +1,42 @@
+{
+  "name": "my-language-adventure-template",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsx scripts/check-pick-allowlists.ts && tsx scripts/validate-chapters.ts && tsx scripts/check-artwork.ts && tsc -b && vite build && cp dist/index.html dist/200.html && tsx scripts/build-catalog.ts && node scripts/prepare-pages.mjs",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "validate": "tsx scripts/validate-chapters.ts",
+    "check:art": "tsx scripts/check-artwork.ts",
+    "test": "tsx scripts/check-pick-allowlists.ts && tsx scripts/validate-chapters.ts && tsx scripts/test-branch-visibility.ts && tsx scripts/test-choice-flow.ts && tsx scripts/test-catalog-webhook.ts && tsx scripts/test-reader-state.ts && tsx scripts/test-events-and-story-links.ts && tsx scripts/test-pin-and-region.ts && tsx scripts/test-parent-reset.ts && tsx scripts/test-segment-status.ts && tsx scripts/test-daily-stocktake.ts && tsx scripts/test-landing-page.ts && tsx scripts/test-quick-setup.ts && tsx scripts/test-parent-onboarding-v1.ts && tsx scripts/test-story-edge-launch-kit.ts && tsx scripts/test-three-path-launch.ts && tsx scripts/test-choice-rhythm.ts",
+    "polish": "node scripts/polish-prose.mjs",
+    "audit:e2e": "node scripts/audit-e2e.mjs",
+    "check:privacy": "node scripts/qa-privacy.mjs --all",
+    "check:privacy:history": "node scripts/qa-privacy.mjs --history",
+    "hooks:install": "node scripts/install-hooks.mjs",
+    "eval:story": "tsx scripts/eval-story.mjs",
+    "release:check": "node scripts/release-check.mjs",
+    "deploy:safe": "node scripts/deploy-preview-first.mjs",
+    "prepare": "node scripts/install-hooks.mjs --prepare",
+    "coldstart:preflight": "node scripts/cold-start-preflight.mjs"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.97.0",
+    "playwright": "^1.66.1",
+    "tsx": "^4.23.16",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.3"
+  }
+}

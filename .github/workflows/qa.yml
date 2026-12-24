@@ -1,0 +1,39 @@
+# QA gate for My Language Adventure.
+# Self-contained on purpose: it runs npm ci and npm run release:check with no private secrets,
+# so private repos and public forks alike run CI green without access to the maintainer QA repo.
+# The privacy step uses the shared qa-playbook scanner when it is available, otherwise the
+# bundled standalone generic secrets scan in scripts/qa-privacy.mjs (strict template repos).
+name: QA gate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  release-check:
+    name: release:check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Release check (privacy, lint, tests, story eval, build, audit:e2e)
+        run: npm run release:check
