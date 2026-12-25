@@ -124,8 +124,9 @@ export function LandingPage() {
           <div className="lp-about-copy">
             <p className="lp-eyebrow">Who I am and why I built this</p>
             <h2 id="lp-why-title">Built by a dad, at our own dining table</h2>
-            <p>I'm Andy Choi, a dad in Singapore. I built My Language Adventure because reading in another language had started to feel like something to get through, rather than something to look forward to.</p>
-            <p>I wanted stories inspired by the books, worlds, and styles my children already love, shaped by the guardrails we choose at our own table: the values we want a story to honour, and how gentle or exciting it should feel. A tricky word stays an invitation to tap and listen, and AI helps write the next chapter only inside those guardrails. This is a personal parenting project, shared so other families can try it too.</p>
+            <p>I'm Andy Choi, a dad of two in Singapore. This is a personal parenting project that started at our own dining table.</p>
+            <p>Both of my kids were great at Chinese in full-Chinese preschool. Then primary school started, English took over the day, and their interest in reading Chinese kept sliding. School already gave them plenty of Chinese homework, and the assessment books we bought needed either existing interest or a parent hovering over them, which basically turned into tuition.</p>
+            <p>Normal Chinese storybooks were no easier. A book they would actually pick up could be too hard by page two, and a few unfamiliar characters in one paragraph were enough for them to lose the plot and shut the book. I built My Language Adventure because I wanted them to have a reason to enjoy opening a Chinese story at night.</p>
           </div>
           <figure className="lp-about-portrait">
             <img src="/images/family-dining-table.jpg" alt="Andy Choi and his family gathered around their wooden dining table with an open illustrated storybook" width={1000} height={750} decoding="async" />
