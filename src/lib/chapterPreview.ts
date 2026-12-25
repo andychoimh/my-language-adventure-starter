@@ -186,7 +186,8 @@ function chapterOneOf(list: Chapter[]): Chapter | null {
  * Find the catalog reader that belongs to a Parent Settings reader.
  * Order: same id, the chapter's home name equals the nickname, the chapter's story name equals the
  * story-language name, then the same position when Settings and the catalog list the same number of
- * readers, then the only reader when both have exactly one.
+ * readers, then the only reader when both have exactly one. When nothing matches, fall back to the
+ * reader at the same position, or the first reader, so the preview still shows a real chapter.
  */
 export function catalogReaderForSettings(reader: ReaderRecord, index: number, readerCount: number): string | null {
   const ids = catalogReaderIds()
@@ -205,7 +206,11 @@ export function catalogReaderForSettings(reader: ReaderRecord, index: number, re
   }
   if (ids.length === readerCount && index >= 0 && index < ids.length) return ids[index]
   if (ids.length === 1 && readerCount === 1) return ids[0]
-  return null
+  // No name match and the counts differ (for example a parent who just finished /setup on this
+  // browser while the site still lists other readers). Still show a real Chapter 1 from this site
+  // rather than the canned sample: the same position when it exists, otherwise the first reader.
+  if (index >= 0 && index < ids.length) return ids[index]
+  return ids[0]
 }
 
 /** The real Chapter 1 on this site for a Parent Settings reader, or null when none belongs to them. */
