@@ -90,7 +90,7 @@ export function LandingPage() {
           <div className="lp-hero-copy">
             <p className="lp-eyebrow">A storybook your child steers</p>
             <h1 id="lp-hero-title">A pick-your-own-adventure Chinese storybook, where your child decides what happens next.</h1>
-            <p className="lp-lede">Sometimes getting your kids to enjoy reading Chinese can feel worse than making them do homework. My Language Adventure turns it into a story your child asks to open, because every turning point belongs to them, and a grown-up stays close by.</p>
+            <p className="lp-lede">Sometimes getting your kids to enjoy reading Chinese can feel worse than making them do homework. My Language Adventure changes that by turning Chinese reading into a story your child actually asks to open, because every turning point is theirs to pick while you stay close by.</p>
             <div className="lp-actions">
               <Link className="lp-btn lp-btn-primary" to="/setup" data-testid="hero-setup-cta">Set up your family's story</Link>
               <a className="lp-text-link" href="#demo">Try a demo chapter</a>
