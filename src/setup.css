@@ -779,3 +779,6 @@
 .settings-gate-back { margin-top: 16px; }
 .settings-gate-link { color: #6b4a2b; border-color: rgba(120, 84, 48, 0.4); }
 .qs-pin-toggle { margin-left: 8px; min-height: 44px; }
+
+.qs-back-row { width: min(760px, calc(100% - 32px)); margin: 14px auto 0; display: flex; gap: 18px; }
+.qs-back-row a { color: #fbecd0; font-weight: 700; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }

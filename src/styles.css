@@ -1888,8 +1888,8 @@ h1 .tappable-text,
 /* Parent links on the home shelf: quiet, for grown-ups only. */
 .home-parent-links { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 1px dashed rgba(120, 84, 48, 0.3); font-size: 0.95rem; }
 .home-parent-links-label { opacity: 0.75; }
-.home-parent-links a, .home-parent-foot a { color: #6b4a2b; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
-.home-parent-foot { text-align: center; margin: 18px auto 8px; font-size: 0.85rem; opacity: 0.7; }
+.home-parent-links a, .home-parent-foot a { color: #fbecd0; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
+.home-parent-foot { text-align: center; margin: 18px auto 8px; font-size: 0.95rem; opacity: 1; color: #fbecd0; }
 
 /* ---------- Story links (/s/<token>) ---------- */
 .story-link-page { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: var(--paper); font-family: var(--font-en); }

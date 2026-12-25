@@ -7,6 +7,7 @@ import { findArrivedAhead, startCatalogPolling, type Catalog } from '../lib/cata
 import { onProgressHydrated } from '../lib/progressSync'
 import type { Chapter, ProfileId } from '../types'
 import { READERS } from '../data/readers'
+import { IS_SHOWCASE } from '../lib/siteMode'
 
 function visibleFor(profile: ProfileId) {
   const all = getChapters(profile)
@@ -60,7 +61,7 @@ function NewBadge() {
   )
 }
 
-export function HomePage() {
+export function HomePage({ variant = 'home' }: { variant?: 'home' | 'demo' | 'embedded' }) {
   const [catalog, setCatalog] = useState<Catalog | null>(null)
   const [, setTick] = useState(0)
   useEffect(() => startCatalogPolling((next) => {
@@ -90,18 +91,25 @@ export function HomePage() {
   }, [noteOpen])
 
   return (
-    <main className="bookshelf-room">
+    <main className={"bookshelf-room" + (variant === "embedded" ? " is-embedded" : "") + (variant !== "home" ? " is-demo" : "")} data-shelf-variant={variant}>
+      {variant === "demo" ? (
+        <nav className="shelf-back" aria-label="Back">
+          <Link to="/" data-testid="demo-back-link">Back to My Language Adventure</Link>
+        </nav>
+      ) : null}
+      {variant === 'embedded' ? null : (
       <header className="shelf-sign">
         <picture className="shelf-brand">
           <source type="image/webp" srcSet="/brand/emblem.webp" />
           <img src="/brand/emblem-256.png" alt="" aria-hidden="true" width={256} height={256} decoding="async" />
         </picture>
-        <p className="shelf-kicker">Private Home Edition</p>
+        {variant === 'home' && !IS_SHOWCASE ? <p className="shelf-kicker">Private Home Edition</p> : null}
         <h1 className="shelf-title-en">My Language Adventure</h1>
         <p className="shelf-title-zh" lang="zh-Hans">我的语言冒险</p>
         <p className="shelf-sub">Welcome to the family bookshelf. {shelfLineEn}</p>
         <p className="shelf-sub shelf-sub-zh" lang="zh-Hans"><span>欢迎来到我们家的书架。</span><span>{shelfLineZh}</span><span>接下来往哪里走，由孩子们自己决定。</span></p>
       </header>
+      )}
 
       <section className="bookshelf" aria-label="Choose a book">
         <div className="shelf-books">
@@ -179,7 +187,7 @@ export function HomePage() {
             <nav className="home-parent-links" aria-label="For parents" data-testid="parent-note-links">
               <span className="home-parent-links-label">For grown-ups:</span>
               <Link to="/setup" data-testid="parent-setup-link">Set up a family storybook</Link>
-              <Link to="/settings" data-testid="parent-settings-link">Parent settings</Link>
+              {variant === 'home' && !IS_SHOWCASE ? <Link to="/settings" data-testid="parent-settings-link">Parent settings</Link> : null}
             </nav>
           </div>
         </section>
@@ -187,8 +195,18 @@ export function HomePage() {
 
       <footer className="home-parent-foot" data-testid="home-parent-foot">
         <Link to="/setup">Set up a family storybook</Link>
-        <span aria-hidden="true"> · </span>
-        <Link to="/settings">Parent settings</Link>
+        {variant === 'home' && !IS_SHOWCASE ? (
+          <>
+            <span aria-hidden="true"> · </span>
+            <Link to="/settings">Parent settings</Link>
+          </>
+        ) : null}
+        {variant === 'embedded' ? (
+          <>
+            <span aria-hidden="true"> · </span>
+            <Link to="/demo" data-testid="demo-shelf-link">Open the demo shelf</Link>
+          </>
+        ) : null}
       </footer>
     </main>
   )

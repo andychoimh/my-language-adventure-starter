@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { SHELF_PATH } from '../lib/siteMode'
 import { Link } from 'react-router-dom'
 import { ParentPanel } from '../components/ParentPanel'
 import { SceneArt } from '../components/Illustrations'
@@ -608,7 +609,7 @@ export function ReaderPage({ profile }: Props) {
   return (
     <main className={`book-stage reader-page reader-${profile} reader-${readerStyle(profile)} phase-${progress.phase}`}>
       <div className="ribbon-row">
-        <Link to="/" className="ribbon ribbon-home" aria-label="Back to the bookshelf">
+        <Link to={SHELF_PATH} className="ribbon ribbon-home" aria-label="Back to the bookshelf">
           <span>书架</span>
         </Link>
         <div className="ribbon-group">

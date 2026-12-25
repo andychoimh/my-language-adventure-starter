@@ -66,12 +66,12 @@ export const PICK_ID_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 
 const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  "script-src 'self' https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob:",
   "media-src 'self' blob: data:",
-  "connect-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com https://static.cloudflareinsights.com",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",
@@ -1018,6 +1018,8 @@ function choiceModeFromNote(note) {
 async function handleReaderState(request, env, url) {
   const origin = request.headers.get("Origin");
   if (origin && !allowedOrigin(origin)) return json(request, 403, { ok: false, error: "origin not allowed" });
+  // Static or public deploys with no progress database keep working from the browser's own storage.
+  if (!env || !env.DB) return json(request, 200, { ok: true, mode: "local", readers: {} });
   const wanted = url.searchParams.get("reader");
   if (wanted && (!READERS.has(wanted) || wanted === "test")) return json(request, 400, { ok: false, error: "reader must be a short lowercase reader id" });
   const all = await env.DB.prepare(

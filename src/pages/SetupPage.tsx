@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { IS_SHOWCASE } from '../lib/siteMode'
 import {
   AGE_TIERS,
   COMFORT_LEVELS,
@@ -21,7 +22,6 @@ import {
   targetLanguageNamePlaceholder,
 } from '../lib/quickSetupRubric'
 import {
-  DIGEST_CADENCES,
   buildAiKickoffPrompt,
   buildChatOnlyStoryPrompt,
   buildFamilyConfig,
@@ -36,7 +36,6 @@ import {
   saveWorkspace,
   siblingSeed,
   TEMPLATE_REPO,
-  type DigestCadence,
   type FamilyWorkspace,
 } from '../lib/familyWorkspace'
 import { StoryEdgeFields, ageChangePatch } from '../components/StoryEdgeFields'
@@ -87,8 +86,6 @@ export function SetupPage() {
   const mode: 'new' | 'sibling' | 'fresh-version' =
     workspace && (requestedMode === 'sibling' || requestedMode === 'fresh-version') ? requestedMode : 'new'
   const targetReaderId = params.get('reader')
-  const [email, setEmail] = useState(() => workspace?.parentAccount.email ?? '')
-  const [cadence, setCadence] = useState<DigestCadence>(() => workspace?.parentAccount.digestCadence ?? 'wed-sun')
   const [showPin, setShowPin] = useState(false)
   const [parentPin, setParentPin] = useState(() => workspace?.parentAccount.parentPin ?? '')
   const [builtReaderId, setBuiltReaderId] = useState<string | null>(null)
@@ -97,7 +94,7 @@ export function SetupPage() {
   const [promptCopied, setPromptCopied] = useState(false)
   const [chatCopied, setChatCopied] = useState(false)
   const [waitlistEmail, setWaitlistEmail] = useState('')
-  const [waitlistStatus, setWaitlistStatus] = useState<'idle' | 'sending' | 'done' | 'offline'>('idle')
+  const [waitlistStatus, setWaitlistStatus] = useState<'idle' | 'sending' | 'saved' | 'already' | 'limited' | 'failed'>('idle')
   const [waitlistNote, setWaitlistNote] = useState('')
   const seeded = useRef(false)
 
@@ -201,7 +198,7 @@ export function SetupPage() {
       setBuildNudge(consentedNow ? 'A first name or fun nickname helps the story feel like theirs. Head back to Your Reader.' : canLeaveStep(1, choices).message)
       return
     }
-    const result = onboardFamily(workspace, choices, { email, digestCadence: cadence, parentPin }, mode, targetReaderId)
+    const result = onboardFamily(workspace, choices, { email: workspace?.parentAccount.email ?? '', digestCadence: workspace?.parentAccount.email ? (workspace.parentAccount.digestCadence ?? 'paused') : 'paused', parentPin }, mode, targetReaderId)
     if (!result.ok) {
       setBuildNudge(result.message)
       return
@@ -209,7 +206,7 @@ export function SetupPage() {
     setBuildNudge('')
     setWorkspace(saveWorkspace(result.workspace))
     setBuiltReaderId(result.readerId)
-    setWaitlistEmail((result.workspace.parentAccount.email || email).trim())
+    setWaitlistEmail((result.workspace.parentAccount.email || '').trim())
     setWaitlistStatus('idle')
     setWaitlistNote('')
   }
@@ -275,10 +272,13 @@ export function SetupPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(waitlistPayload()),
       })
-      const data = res.ok ? ((await res.json().catch(() => null)) as { ok?: boolean; saved?: boolean } | null) : null
-      setWaitlistStatus(data && data.ok && data.saved ? 'done' : 'offline')
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; saved?: boolean; alreadyJoined?: boolean } | null
+      if (res.status === 429) setWaitlistStatus('limited')
+      else if (res.ok && data && data.ok && data.saved && data.alreadyJoined) setWaitlistStatus('already')
+      else if (res.ok && data && data.ok && data.saved) setWaitlistStatus('saved')
+      else setWaitlistStatus('failed')
     } catch {
-      setWaitlistStatus('offline')
+      setWaitlistStatus('failed')
     }
   }
 
@@ -303,6 +303,10 @@ export function SetupPage() {
 
   return (
     <main className="qs-room" data-testid="quick-setup">
+      <p className="qs-back-row" data-testid="setup-back-links">
+        <Link to="/">Back to the start</Link>
+        {IS_SHOWCASE ? <Link to="/demo">Try the demo shelf</Link> : null}
+      </p>
       <header className="qs-masthead">
         <Emblem small />
         <div>
@@ -605,32 +609,8 @@ export function SetupPage() {
             </details>
 
             <section className="qs-card qs-account" aria-labelledby="qs-account-title" data-testid="parent-account-section">
-              <h2 id="qs-account-title">Where can we send your Parent Reading Notes?</h2>
-              <p>Every so often, we send a warm little note about where your reader steered the story and the words they leaned into. Pop in your email and tell us how often you'd like to hear from us.</p>
-              <label className="qs-field">
-                <span className="qs-label">Parent email{cadence === 'paused' ? ' (optional while notes are paused)' : ''}</span>
-                <input
-                  type="email"
-                  inputMode="email"
-                  value={email}
-                  maxLength={254}
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  onChange={(e) => { setEmail(e.target.value); setBuildNudge('') }}
-                  data-testid="parent-email-input"
-                  aria-invalid={email.trim() !== '' && !isValidEmail(email)}
-                />
-                <span className="qs-helper">Your email is only used for your family's reading notes. We never sell it, never share it, and you can pause the notes anytime.</span>
-              </label>
-              <h3 className="qs-mini-head">How often would you like a note?</h3>
-              <div className="qs-pills" role="group" aria-label="Reading note cadence">
-                {DIGEST_CADENCES.map((c) => (
-                  <Pill key={c.id} on={cadence === c.id} onClick={() => { setCadence(c.id); setBuildNudge('') }} testId={'cadence-' + c.id}>
-                    <span className="qs-pill-main">{c.label}</span>
-                    <span className="qs-pill-sub">{c.hint}</span>
-                  </Pill>
-                ))}
-              </div>
+              <h2 id="qs-account-title">A Parent PIN for grown-ups</h2>
+              <p>Pick a 4-digit PIN so only grown-ups can open the Parent Panel and Parent Settings. You can add an email for Parent Reading Notes later, in Parent Settings.</p>
               <label className="qs-field qs-pin-field">
                 <span className="qs-label">Parent PIN (4 digits)</span>
                 <input
@@ -677,7 +657,7 @@ export function SetupPage() {
                 <div className="qs-next" data-testid="what-happens-next">
                   <h3 className="qs-next-title">What happens next</h3>
                   <ol className="qs-next-beats">
-                    <li><span className="qs-next-num" aria-hidden="true">1</span><span><strong>Pick a door below</strong> to open Chapter 1.</span></li>
+                    <li><span className="qs-next-num" aria-hidden="true">1</span><span><strong>Choose the door that fits you.</strong> Your own AI chat app, the free starter repo, or the hosted waitlist.</span></li>
                     <li><span className="qs-next-num" aria-hidden="true">2</span><span><strong>Take a 60-second peek</strong> before your child reads a word.</span></li>
                     <li><span className="qs-next-num" aria-hidden="true">3</span><span><strong>Hand over the book.</strong> Your child's choice at the end shapes Chapter 2.</span></li>
                   </ol>
@@ -743,14 +723,21 @@ export function SetupPage() {
                       <h3 id="qs-path-waitlist-title">Give me my own story online</h3>
                     </div>
                     <p>No code needed. Join the waitlist for hosted access, and be first in line for free or discounted early access.</p>
-                    {waitlistStatus === 'done' || waitlistStatus === 'offline' ? (
+                    {waitlistStatus === 'saved' || waitlistStatus === 'already' ? (
                       <div className="qs-waitlist-done" role="status" data-testid="waitlist-confirmation">
-                        <p><strong>Thank you! You are on the founding-family waitlist.</strong> We saved your spot, and we will only use your email to tell you when hosted access is ready.</p>
-                        {waitlistStatus === 'offline' && waitlistMailto ? (
-                          <p className="qs-helper">If you are offline right now, you can also <a href={waitlistMailto} data-testid="waitlist-mailto">send your signup by email</a>.</p>
-                        ) : waitlistStatus === 'offline' ? (
-                          <p className="qs-helper" data-testid="waitlist-offline-note">We could not save your spot just now. Please try joining again in a little while.</p>
+                        {waitlistStatus === 'already' ? (
+                          <p><strong>You are already on the founding-family waitlist.</strong> We will only use your email to tell you when hosted access is ready.</p>
+                        ) : (
+                          <p><strong>Thank you! You are on the founding-family waitlist.</strong> We saved your spot, and we will only use your email to tell you when hosted access is ready.</p>
+                        )}
+                      </div>
+                    ) : waitlistStatus === 'limited' || waitlistStatus === 'failed' ? (
+                      <div className="qs-waitlist-done" role="status" data-testid="waitlist-confirmation">
+                        <p data-testid="waitlist-offline-note"><strong>We could not save your spot just now.</strong> {waitlistStatus === 'limited' ? 'That is a few tries in a short time. Please try again in a little while.' : 'Please try joining again in a little while.'}</p>
+                        {waitlistMailto ? (
+                          <p className="qs-helper">You can also <a href={waitlistMailto} data-testid="waitlist-mailto">send your signup by email</a>.</p>
                         ) : null}
+                        <button type="button" className="qs-btn qs-btn-ghost" onClick={() => setWaitlistStatus('idle')} data-testid="waitlist-retry">Try again</button>
                       </div>
                     ) : (
                       <form className="qs-waitlist-form" onSubmit={joinWaitlist} noValidate data-testid="waitlist-form">

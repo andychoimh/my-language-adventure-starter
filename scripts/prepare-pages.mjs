@@ -16,3 +16,21 @@ if (!existsSync('dist/_redirects') || readFileSync('dist/_redirects', 'utf8').tr
 }
 rmSync('dist/404.html', { force: true })
 console.log('Pages output ready: dist/_worker.js, dist/_redirects (SPA fallback), no dist/404.html')
+
+// Public showcase builds are meant to be found. Family builds stay hidden from search engines.
+if (process.env.VITE_SITE_MODE === 'public-showcase') {
+  const workerPath = 'dist/_worker.js'
+  let worker = readFileSync(workerPath, 'utf8')
+  worker = worker.replace('\n  "X-Robots-Tag": "noindex, nofollow",', '')
+  worker = worker.replace('User-agent: *\\nDisallow: /\\n', 'User-agent: *\\nAllow: /\\n')
+  writeFileSync(workerPath, worker)
+  for (const name of ['dist/index.html', 'dist/200.html']) {
+    if (!existsSync(name)) continue
+    let html = readFileSync(name, 'utf8')
+    html = html.replace('<html lang="zh-Hans">', '<html lang="en">')
+    html = html.replace(/\s*<meta name="robots" content="noindex, nofollow" \/?>/, '')
+    html = html.replace('<title>My Language Adventure · Home Edition</title>', '<title>My Language Adventure</title>')
+    writeFileSync(name, html)
+  }
+  console.log('Public showcase: indexing allowed, English landing metadata')
+}

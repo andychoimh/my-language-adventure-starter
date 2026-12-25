@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { HomePage } from './pages/HomePage'
+import { LandingPage } from './pages/LandingPage'
+import { IS_SHOWCASE } from './lib/siteMode'
 import { ReaderPage } from './pages/ReaderPage'
 import { SetupPage } from './pages/SetupPage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -14,11 +16,12 @@ export default function App() {
   const { pathname } = useLocation()
   // Parent pages are in English; the reader and shelf use the story language.
   useEffect(() => {
-    document.documentElement.lang = pathname === '/setup' || pathname === '/settings' || pathname === '/parent-preview' || pathname.startsWith('/s/') ? 'en' : 'zh-Hans'
+    document.documentElement.lang = (IS_SHOWCASE && pathname === '/') || pathname === '/setup' || pathname === '/settings' || pathname === '/parent-preview' || pathname.startsWith('/s/') ? 'en' : 'zh-Hans'
   }, [pathname])
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
+      <Route path="/" element={IS_SHOWCASE ? <LandingPage /> : <HomePage />} />
+      {IS_SHOWCASE ? <Route path="/demo" element={<HomePage variant="demo" />} /> : null}
       {READER_IDS.map((id) => (
         <Route key={id} path={'/' + id} element={<ReaderPage profile={id} />} />
       ))}
