@@ -14,11 +14,12 @@ export type FeatureSlide = {
 export function FeatureCarousel({ slides }: { slides: FeatureSlide[] }) {
   const [index, setIndex] = useState(0)
   const [reduced, setReduced] = useState(false)
-  const [paused, setPaused] = useState(false)
+  const stripRef = useRef<HTMLDivElement | null>(null)
+  const touchX = useRef<number | null>(null)
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
   const baseId = useId()
   const slide = slides[index]
-  const showPoster = reduced || paused
+  const showPoster = reduced
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -32,6 +33,16 @@ export function FeatureCarousel({ slides }: { slides: FeatureSlide[] }) {
     const count = slides.length
     setIndex(((next % count) + count) % count)
   }
+
+  useEffect(() => {
+    const strip = stripRef.current
+    const tab = tabRefs.current[index]
+    if (!strip || !tab) return
+    if (strip.scrollWidth <= strip.clientWidth + 1) return
+    const left = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce ? 'auto' : 'smooth' })
+  }, [index])
 
   function onTabKey(event: KeyboardEvent<HTMLButtonElement>, current: number) {
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
@@ -57,7 +68,7 @@ export function FeatureCarousel({ slides }: { slides: FeatureSlide[] }) {
 
   return (
     <div className="lp-carousel" data-testid="feature-carousel">
-      <div className="lp-carousel-tabs" role="tablist" aria-label="Adventure features">
+      <div className="lp-carousel-tabs" role="tablist" aria-label="Adventure features" ref={stripRef}>
         {slides.map((item, i) => (
           <button
             key={item.id}
@@ -94,6 +105,17 @@ export function FeatureCarousel({ slides }: { slides: FeatureSlide[] }) {
             go(index - 1)
           }
         }}
+        onTouchStart={(event) => {
+          touchX.current = event.changedTouches[0]?.clientX ?? null
+        }}
+        onTouchEnd={(event) => {
+          const start = touchX.current
+          touchX.current = null
+          if (start == null) return
+          const dx = (event.changedTouches[0]?.clientX ?? start) - start
+          if (dx <= -40) go(index + 1)
+          else if (dx >= 40) go(index - 1)
+        }}
       >
         <figure className="lp-carousel-media">
           <img
@@ -106,17 +128,7 @@ export function FeatureCarousel({ slides }: { slides: FeatureSlide[] }) {
           />
           {reduced ? (
             <figcaption className="lp-carousel-motion-note">Still picture, because reduced motion is on.</figcaption>
-          ) : (
-            <button
-              type="button"
-              className="lp-carousel-pause"
-              aria-pressed={paused}
-              data-testid="feature-pause"
-              onClick={() => setPaused((value) => !value)}
-            >
-              {paused ? 'Play animation' : 'Pause animation'}
-            </button>
-          )}
+          ) : null}
         </figure>
         <div className="lp-carousel-copy">
           <p className="lp-eyebrow">{slide.kicker}</p>
