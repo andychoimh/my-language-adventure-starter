@@ -648,18 +648,19 @@ export function SetupPage() {
                       </svg>
                       <h3 id="qs-path-ai-title">I already use Claude, ChatGPT, Gemini, or similar</h3>
                     </div>
+                    <p className="qs-door-lead">Copy a prompt below, paste it into your AI tool, and your stories will be built right inside it.</p>
                     <div className="qs-lane" data-testid="lane-agent">
-                      <h4>Using an AI agent</h4>
-                      <p>Using Claude Code, Cowork, Cursor, Codex, or Grok Bot? Get your family's own story site, built for you.</p>
+                      <h4>Build a storybook app with an AI agent</h4>
+                      <p>Paste this prompt into Claude Code, Cowork, Cursor, Codex, or Grok Bot, and it will build your family's own storybook app for you.</p>
                       <button type="button" className="qs-btn qs-btn-primary qs-btn-copy-prompt" onClick={copyPrompt} data-testid="copy-kickoff-prompt">
-                        {promptCopied ? 'Copied!' : 'Copy Full-Site Kickoff Prompt'}
+                        {promptCopied ? 'Copied!' : 'Copy prompt to build the app'}
                       </button>
                     </div>
                     <div className="qs-lane" data-testid="lane-chat">
-                      <h4>Using web or app chat</h4>
-                      <p>Using Claude, ChatGPT, Gemini, or Grok chat? Read Chapter 1 right in the chat, no setup.</p>
+                      <h4>Read right inside your AI chat</h4>
+                      <p>Paste this prompt into a normal chat in Claude, ChatGPT, Gemini, or Grok. Your AI tool will write and run the story right inside the chat so you can read together.</p>
                       <button type="button" className="qs-btn qs-btn-primary qs-btn-copy-prompt" onClick={copyChatPrompt} data-testid="copy-chat-only-prompt">
-                        {chatCopied ? 'Copied!' : 'Copy Chat-Only Story Prompt'}
+                        {chatCopied ? 'Copied!' : 'Copy prompt for AI chat'}
                       </button>
                     </div>
                   </article>
@@ -695,7 +696,7 @@ export function SetupPage() {
                       </svg>
                       <h3 id="qs-path-waitlist-title">Give me my own story online</h3>
                     </div>
-                    <p>No code needed. Join the waitlist for hosted access, and be first in line for free or discounted early access.</p>
+                    <p>Get an online version you can log in to and open for your kids right in the browser. Leave your email to join the early access waitlist.</p>
                     {waitlistStatus === 'saved' || waitlistStatus === 'already' ? (
                       <div className="qs-waitlist-done" role="status" data-testid="waitlist-confirmation">
                         {waitlistStatus === 'already' ? (
@@ -731,7 +732,7 @@ export function SetupPage() {
                           {waitlistStatus === 'sending' ? 'Saving your spot...' : 'Join the waitlist'}
                         </button>
                         {waitlistNote ? <p className="qs-nudge" role="status" data-testid="waitlist-note">{waitlistNote}</p> : null}
-                        <p className="qs-helper">Email, region, language, and age group only. Never your child's name.</p>
+                        <p className="qs-helper">We only save your email and your child's age group, never their name.</p>
                       </form>
                     )}
                   </article>
