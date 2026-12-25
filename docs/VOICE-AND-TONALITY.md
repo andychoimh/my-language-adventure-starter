@@ -4,7 +4,7 @@ This is the single source of truth for how **My Language Adventure** sounds on e
 
 ## What the product is
 
-**My Language Adventure** is a pick-your-own-adventure storybook in another language. Right now the language track is Chinese, and more languages can join later.
+**My Language Adventure** is a pick-your-own-adventure Chinese storybook.
 
 - The product name is always **My Language Adventure** (in Chinese, 我的语言冒险).
 - Chinese is the language of a story, not the name of the product. Never call the product "My Chinese Storybook", "中文故事书", or "我的中文故事书".

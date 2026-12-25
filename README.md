@@ -1,6 +1,6 @@
 # My Language Adventure: Template for Families
 
-Welcome! My Language Adventure is a pick-your-own-adventure storybook in another language, read together at home. Your child is the hero, picks the path at every turning point, and taps any word to see how it sounds and what it means.
+Welcome! My Language Adventure is a pick-your-own-adventure Chinese storybook, read together at home. Your child is the hero, picks the path at every turning point, and taps any word to see how it sounds and what it means.
 
 This template is the starting point for your own family's private story site. You stay in charge the whole way: every chapter waits for your 60-second preview before it reaches your child's shelf.
 

@@ -102,7 +102,7 @@ const dash = String.fromCharCode(0x2014)
 for (const [name, text] of [['SetupPage', page], ['setup.css', css], ['quickSetupRubric', lib], ['test file', readFileSync('scripts/test-quick-setup.ts', 'utf8')]] as const) {
   check('no em dashes in ' + name, !text.includes(dash))
 }
-const banned = ['Chinese' + ' Storybook'] // Real-name privacy scanning runs externally via npm run qa:privacy
+const banned = ['My Chinese' + ' Storybook'] // Real-name privacy scanning runs externally via npm run qa:privacy
 for (const word of banned) {
   const re = new RegExp('\\b' + word.replace('*', '\\*') + '\\b')
   check('setup files avoid "' + word + '"', !re.test(page) && !re.test(lib) && !re.test(css))

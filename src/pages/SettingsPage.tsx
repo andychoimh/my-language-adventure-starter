@@ -3,14 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom'
 import {
   AGE_TIERS,
   COMFORT_LEVELS,
-  REGIONS,
   VIBES,
-  languageAllowed,
-  regionById,
   type AgeTierId,
   type ComfortId,
-  type LanguageId,
-  type RegionId,
   type VibeId,
   TARGET_LANGUAGE_NAME_HELPER,
   targetLanguageNameLabel,
@@ -137,14 +132,13 @@ export function SettingsPage() {
             <Link to="/setup" className="qs-btn qs-btn-primary" data-testid="empty-setup-link">Start the parent setup</Link>
           </section>
         </article>
-        <p className="qs-foot">My Language Adventure · a pick-your-own-adventure storybook in another language</p>
+        <p className="qs-foot">My Language Adventure · a pick-your-own-adventure Chinese storybook</p>
       </main>
     )
   }
 
   const reader = workspace.readers.find((r) => r.id === activeId) ?? workspace.readers[0]
   const c = reader.choices
-  const region = regionById(c.region)
   const chinese = c.language === 'zh-Hans' || c.language === 'zh-Hant'
   const edit = (patch: Partial<typeof c>) => commit(updateReaderChoices(workspace, reader.id, patch))
   const toggleVibe = (v: VibeId) => edit({ vibes: c.vibes.includes(v) ? c.vibes.filter((x) => x !== v) : [...c.vibes, v] })
@@ -383,26 +377,6 @@ export function SettingsPage() {
               </label>
             </div>
 
-            <h3 className="qs-mini-head">Home and language</h3>
-            <div className="qs-inline-grid">
-              <label className="qs-field">
-                <span className="qs-label">Home</span>
-                <select value={c.region} onChange={(e) => {
-                  const nextRegion = e.target.value as RegionId
-                  const language = languageAllowed(nextRegion, c.language) ? c.language : regionById(nextRegion).languages[0].id
-                  edit({ region: nextRegion, language })
-                }} data-testid="settings-region">
-                  {REGIONS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-                </select>
-              </label>
-              <label className="qs-field">
-                <span className="qs-label">Language</span>
-                <select value={c.language} onChange={(e) => edit({ language: e.target.value as LanguageId })} data-testid="settings-language">
-                  {region.languages.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
-                </select>
-              </label>
-            </div>
-
             <h3 className="qs-mini-head">Age</h3>
             <div className="qs-pills" role="group" aria-label="Age tier">
               {AGE_TIERS.map((t) => (
@@ -559,7 +533,7 @@ export function SettingsPage() {
           <p className="qs-proto-note" data-testid="settings-prototype-note">Everything here stays in this browser only, and nothing is sent to a server yet.</p>
         </section>
       </article>
-      <p className="qs-foot">My Language Adventure · a pick-your-own-adventure storybook in another language</p>
+      <p className="qs-foot">My Language Adventure · a pick-your-own-adventure Chinese storybook</p>
     </main>
   )
 }

@@ -89,8 +89,8 @@ export function LandingPage() {
         <section className="lp-hero" aria-labelledby="lp-hero-title">
           <div className="lp-hero-copy">
             <p className="lp-eyebrow">A storybook your child steers</p>
-            <h1 id="lp-hero-title">A pick-your-own-adventure storybook in another language, where your child decides what happens next.</h1>
-            <p className="lp-lede">Reading in another language can start to feel like homework. My Language Adventure turns it into a story your child asks to open, because every turning point belongs to them, and a grown-up stays close by.</p>
+            <h1 id="lp-hero-title">A pick-your-own-adventure Chinese storybook, where your child decides what happens next.</h1>
+            <p className="lp-lede">Reading Chinese can start to feel like homework. My Language Adventure turns it into a story your child asks to open, because every turning point belongs to them, and a grown-up stays close by.</p>
             <div className="lp-actions">
               <Link className="lp-btn lp-btn-primary" to="/setup" data-testid="hero-setup-cta">Set up your family's story</Link>
               <a className="lp-text-link" href="#demo">Try a demo chapter</a>
@@ -124,8 +124,8 @@ export function LandingPage() {
           <div className="lp-about-copy">
             <p className="lp-eyebrow">Who I am and why I built this</p>
             <h2 id="lp-why-title">Built by a dad, at our own dining table</h2>
-            <p>I'm Andy Choi, a dad of two in Singapore. This is a personal parenting project that started at our own dining table.</p>
-            <p>Both of my kids were great at Chinese in full-Chinese preschool. Then primary school started, English took over the day, and their interest in reading Chinese kept sliding. School already gave them plenty of Chinese homework, and the assessment books we bought needed either existing interest or a parent hovering over them, which basically turned into tuition.</p>
+            <p>I'm Andy Choi, a dad of two in Singapore. I want my kids to grow up learning how to use AI the right way, and this is my starter project to show them how useful AI can be when it is done properly.</p>
+            <p>Both of my kids were great at Chinese in preschool. Then primary school started, English took over the day, and their interest in reading Chinese kept sliding. School already gave them plenty of homework, and I did not want to put them in tuition. I wanted them to build their language skills through a love of reading.</p>
             <p>Normal Chinese storybooks were no easier. A book they would actually pick up could be too hard by page two, and a few unfamiliar characters in one paragraph were enough for them to lose the plot and shut the book. I built My Language Adventure because I wanted them to have a reason to enjoy opening a Chinese story at night.</p>
           </div>
           <figure className="lp-about-portrait">

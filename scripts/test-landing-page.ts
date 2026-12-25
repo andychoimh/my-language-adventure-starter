@@ -26,7 +26,7 @@ check('bilingual parent note panel', home.includes('data-testid="parent-note-pan
 check('parent note has a close control', home.includes('parent-note-close'))
 check('meta description names the product correctly', html.includes('My Language Adventure') && !html.includes('Chinese Storybook'))
 check('README links the voice guide', readme.includes('docs/VOICE-AND-TONALITY.md'))
-check('voice guide frames the product', voice.includes('pick-your-own-adventure storybook in another language'))
+check('voice guide frames the product', voice.includes('pick-your-own-adventure Chinese storybook'))
 
 const dash = String.fromCharCode(0x2014)
 for (const [name, text] of [['HomePage', home], ['index.html', html], ['voice guide', voice], ['README', readme]] as const) {

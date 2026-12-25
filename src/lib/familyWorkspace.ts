@@ -12,8 +12,6 @@ import {
   canLeaveStep,
   compileRubric,
   defaultStoryEdge,
-  languageAllowed,
-  regionById,
   type AgeTierId,
   type ComfortId,
   type SetupChoices,
@@ -107,10 +105,9 @@ const COMFORT_IDS: ComfortId[] = ['starting', 'building', 'comfortable']
 export function sanitizeChoices(raw: unknown): SetupChoices {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const base: SetupChoices = { ...DEFAULT_CHOICES }
-  const region = regionById((typeof r.region === 'string' ? r.region : base.region) as SetupChoices['region']).id
-  const language = (typeof r.language === 'string' && languageAllowed(region, r.language as SetupChoices['language'])
-    ? r.language
-    : regionById(region).languages[0].id) as SetupChoices['language']
+  // Launch stays Singapore, Simplified Chinese with pinyin.
+  const region = 'SG' as SetupChoices['region']
+  const language = 'zh-Hans' as SetupChoices['language']
   const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback)
   const vibes = Array.isArray(r.vibes) ? r.vibes.filter((v): v is SetupChoices['vibes'][number] => VIBES.some((x) => x.id === v)) : base.vibes
   const consentAt = typeof r.consentConfirmedAt === 'string' && !Number.isNaN(Date.parse(r.consentConfirmedAt)) ? r.consentConfirmedAt : null
@@ -577,7 +574,7 @@ export function buildAiKickoffPrompt(spec: FamilySiteSpec): string {
   return [
     "Hi! Please help me set up my family's own private My Language Adventure story site.",
     '',
-    "My Language Adventure is a pick-your-own-adventure storybook in another language. I am the parent, and I stay in charge: every chapter waits for my 60-second preview before it reaches my child's shelf.",
+    "My Language Adventure is a pick-your-own-adventure Chinese storybook. I am the parent, and I stay in charge: every chapter waits for my 60-second preview before it reaches my child's shelf.",
     '',
     'Template: https://github.com/' + TEMPLATE_REPO + ' (open, CC BY 4.0).',
     '',
@@ -653,7 +650,7 @@ export function buildChatOnlyStoryPrompt(config: FamilySiteSpec): string {
   })
   const many = readers.length > 1
   return [
-    'Hi! Please be my family\'s storyteller for My Language Adventure, a pick-your-own-adventure story in another language. I am the parent, and I will sit with my child while we read. Please talk to me, the grown-up, and never open a free chat with my child.',
+    'Hi! Please be my family\'s storyteller for My Language Adventure, a pick-your-own-adventure Chinese story. I am the parent, and I will sit with my child while we read. Please talk to me, the grown-up, and never open a free chat with my child.',
     '',
     'No website, GitHub, or hosting is needed. We will read right here in this chat.',
     '',

@@ -5,16 +5,13 @@ import {
   AGE_TIERS,
   COMFORT_LEVELS,
   DEFAULT_CHOICES,
-  REGIONS,
   VIBES,
   canLeaveStep,
   compileRubric,
   regionById,
   withConsent,
-  withRegion,
   type AgeTierId,
   type ComfortId,
-  type LanguageId,
   type SetupChoices,
   type VibeId,
   TARGET_LANGUAGE_NAME_HELPER,
@@ -42,7 +39,7 @@ import { StoryEdgeFields, ageChangePatch } from '../components/StoryEdgeFields'
 import { storyEdgeById } from '../lib/quickSetupRubric'
 import '../setup.css'
 
-const STEP_NAMES = ['Welcome', 'Home & Language', 'Your Reader', 'Story & Values', 'Story Promise']
+const STEP_NAMES = ['Welcome', 'Your Reader', 'Story & Values', 'Story Promise']
 
 function Emblem({ small }: { small?: boolean }) {
   return (
@@ -102,33 +99,16 @@ export function SetupPage() {
     if (seeded.current || !workspace || mode === 'new') return
     seeded.current = true
     setChoices(mode === 'sibling' ? siblingSeed(workspace) : freshVersionSeed(workspace, targetReaderId ?? workspace.readers[0].id))
-    setStep(mode === 'sibling' ? 3 : 4)
+    setStep(mode === 'sibling' ? 2 : 3)
   }, [workspace, mode, targetReaderId])
 
   useEffect(() => {
     document.title = 'Parent Setup · My Language Adventure'
   }, [])
 
-  // Edge region auto-detect: pre-select the region Cloudflare sees for this visitor,
-  // unless the parent already picked a region or this browser already has a family workspace.
-  const regionTouched = useRef(false)
-  const [regionHint, setRegionHint] = useState('')
+  // Launch is Singapore, English at home, Simplified Chinese with pinyin. No country or language picker.
   useEffect(() => {
-    if (loadWorkspace()) return
-    let cancelled = false
-    fetch('/api/region', { headers: { Accept: 'application/json' }, cache: 'no-store' })
-      .then((res) => ((res.headers.get('content-type') || '').includes('application/json') ? res.json() : null))
-      .then((data: { region?: string; detected?: boolean } | null) => {
-        if (cancelled || regionTouched.current || !data || typeof data.region !== 'string') return
-        const id = data.region as SetupChoices['region']
-        if (!REGIONS.some((r) => r.id === id)) return
-        setChoices((c) => (regionTouched.current ? c : withRegion(c, id)))
-        if (data.detected) setRegionHint('We pre-picked ' + regionById(id).name + ' from where you seem to be. Tap another place if home is somewhere else.')
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
+    setChoices((c) => (c.region === 'SG' && c.language === 'zh-Hans' ? c : { ...c, region: 'SG', language: 'zh-Hans' }))
   }, [])
 
   const update = (patch: Partial<SetupChoices>) => setChoices((c) => ({ ...c, ...patch }))
@@ -144,12 +124,12 @@ export function SetupPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const next = () => {
-    const gate = canLeaveStep(step, choices)
+    const gate = canLeaveStep(step === 2 ? 3 : step, choices)
     if (!gate.ok) {
       setNudge(gate.message)
       return
     }
-    goTo(Math.min(5, step + 1))
+    goTo(Math.min(4, step + 1))
   }
 
   const rubric = compileRubric(choices)
@@ -168,7 +148,7 @@ export function SetupPage() {
   // before the story promise on Step 5 can be built, so consent can never be skipped by jumping ahead.
   const gatesPass = [1, 2, 3].every((n) => canLeaveStep(n, choices).ok)
   const consentedNow = canLeaveStep(1, choices).ok
-  const visibleStep = step >= 5 && !gatesPass ? (consentedNow ? 3 : 1) : step
+  const visibleStep = step >= 4 && !gatesPass ? (consentedNow ? 2 : 1) : step
 
   const builtSpec = useMemo(() => (workspace ? buildFamilySiteSpec(workspace) : null), [workspace])
   const kickoffPrompt = builtSpec ? buildAiKickoffPrompt(builtSpec) : ''
@@ -331,7 +311,7 @@ export function SetupPage() {
             )
           })}
         </ol>
-        <p className="qs-step-count" data-testid="step-count">Step {visibleStep} of 5 · {STEP_NAMES[visibleStep - 1]}</p>
+        <p className="qs-step-count" data-testid="step-count">Step {visibleStep} of 4 · {STEP_NAMES[visibleStep - 1]}</p>
       </nav>
 
       {mode !== 'new' && !builtReaderId ? (
@@ -355,11 +335,11 @@ export function SetupPage() {
               <p className="qs-eyebrow">A warm hello, from one parent to another</p>
               <h1>Welcome. Pull up a chair.</h1>
             </div>
-            <p className="qs-lede">Hi there. Between school runs, dinner, and everything else on your plate, finding a story your child actually wants to read in another language can feel like a small miracle. Thank you for stopping by. This takes about two unhurried minutes, and you can change anything later.</p>
+            <p className="qs-lede">Hi there. Between school runs, dinner, and everything else on your plate, finding a Chinese story your child actually wants to read can feel like a small miracle. Thank you for stopping by. This takes about two unhurried minutes, and you can change anything later.</p>
 
             <section className="qs-card qs-intent" aria-labelledby="qs-intent-title">
               <h2 id="qs-intent-title">Why this book exists</h2>
-              <p>We made My Language Adventure so that reading in another language feels like an adventure your child asks for, not homework they put off. Your child is the hero. At every turning point they choose where the story goes, and the story follows them.</p>
+              <p>We made My Language Adventure so that reading Chinese feels like an adventure your child asks for, not homework they put off. Your child is the hero. At every turning point they choose where the story goes, and the story follows them.</p>
               <p>We also wanted children to meet AI the thoughtful way: as a story partner that helps write the next chapter inside guardrails you set, never as a shortcut for their own thinking, and never as an unguarded chatbot talking to them alone.</p>
               <p className="qs-zh" lang="zh-Hans">我们希望，用另一种语言阅读，能成为孩子主动期待的一场冒险。孩子是故事的主角，每一次转折都由孩子自己选择方向。我们也希望孩子看到，AI 可以是一位贴心的故事伙伴，而不是思考的捷径，更不是没有大人把关、直接和孩子聊天的工具。</p>
             </section>
@@ -417,45 +397,6 @@ export function SetupPage() {
 
         {visibleStep === 2 ? (
           <section className="qs-step" data-testid="setup-step-2">
-            <p className="qs-eyebrow">Home and language</p>
-            <h1>Where does your family call home?</h1>
-            <p className="qs-lede">Stories feel warmer when the streets, snacks, and greetings sound familiar. Pick the place that fits best, then the language your child is growing into.</p>
-            <div className="qs-region-grid" role="group" aria-label="Region">
-              {REGIONS.map((r) => (
-                <button
-                  type="button"
-                  key={r.id}
-                  className={'qs-region' + (r.id === choices.region ? ' is-on' : '')}
-                  aria-pressed={r.id === choices.region}
-                  onClick={() => { regionTouched.current = true; setRegionHint(''); setChoices((c) => withRegion(c, r.id)) }}
-                  data-testid={'region-' + r.id}
-                >
-                  <span className="qs-region-code" aria-hidden="true">{r.flag}</span>
-                  <span className="qs-region-name">{r.name}</span>
-                  <span className="qs-region-langs">{r.languages.map((l) => l.label).join(' · ')}</span>
-                </button>
-              ))}
-            </div>
-
-            <h2 className="qs-subhead">Which language is the adventure in?</h2>
-            <div className="qs-pills" role="group" aria-label="Target language">
-              {regionHint ? <p className="qs-helper" role="status" data-testid="region-hint">{regionHint}</p> : null}
-              {region.languages.map((l) => (
-                <Pill key={l.id} on={l.id === choices.language} onClick={() => update({ language: l.id as LanguageId })} testId={'language-' + l.id}>
-                  <span className="qs-pill-main">{l.label}</span>
-                  <span className="qs-pill-sub">{l.curriculum}</span>
-                </Pill>
-              ))}
-            </div>
-
-            <aside className="qs-note">
-              <strong>A little taste of home.</strong> In {region.name}, that might be {region.localTexture}. We sprinkle in everyday local texture like this, gently, so the story feels like it happened just around the corner.
-            </aside>
-          </section>
-        ) : null}
-
-        {visibleStep === 3 ? (
-          <section className="qs-step" data-testid="setup-step-3">
             <p className="qs-eyebrow">Your reader</p>
             <h1>Who is the hero of this story?</h1>
             <div className="qs-inline-grid qs-name-grid" data-testid="reader-name-fields">
@@ -529,8 +470,8 @@ export function SetupPage() {
           </section>
         ) : null}
 
-        {visibleStep === 4 ? (
-          <section className="qs-step" data-testid="setup-step-4">
+        {visibleStep === 3 ? (
+          <section className="qs-step" data-testid="setup-step-3">
             <p className="qs-eyebrow">Story and family values</p>
             <h1>What kind of adventure lights them up?</h1>
             <div className="qs-pills" role="group" aria-label="Story vibe">
@@ -565,8 +506,8 @@ export function SetupPage() {
           </section>
         ) : null}
 
-        {visibleStep === 5 ? (
-          <section className="qs-step" data-testid="setup-step-5">
+        {visibleStep === 4 ? (
+          <section className="qs-step" data-testid="setup-step-4">
             {!builtReaderId ? (
             <>
             <div className="qs-welcome-head">
@@ -820,14 +761,14 @@ export function SetupPage() {
           {visibleStep > 1 ? (
             <button type="button" className="qs-btn qs-btn-ghost" onClick={() => goTo(visibleStep - 1)} data-testid="back-btn">Back a page</button>
           ) : <span />}
-          {visibleStep < 5 ? (
+          {visibleStep < 4 ? (
             <button
               type="button"
               className={'qs-btn qs-btn-primary' + (step === 1 && !choices.consentConfirmed ? ' is-waiting' : '')}
               onClick={next}
               data-testid="next-btn"
             >
-              {visibleStep === 1 ? 'Begin our setup' : step === 4 ? 'See our story promise' : 'Turn the page'}
+              {visibleStep === 1 ? 'Begin our setup' : step === 3 ? 'See our story promise' : 'Turn the page'}
             </button>
           ) : (
             <button type="button" className="qs-btn qs-btn-ghost" onClick={() => { setBuiltReaderId(null); goTo(1) }} data-testid="restart-btn">Look through it again</button>
@@ -835,7 +776,7 @@ export function SetupPage() {
         </footer>
       </article>
 
-      <p className="qs-foot">My Language Adventure · a pick-your-own-adventure storybook in another language</p>
+      <p className="qs-foot">My Language Adventure · a pick-your-own-adventure Chinese storybook</p>
     </main>
   )
 }

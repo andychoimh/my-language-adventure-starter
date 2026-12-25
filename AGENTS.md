@@ -1,6 +1,6 @@
 # AGENTS.md: Playbook for a Parent's AI Helper
 
-You are helping a parent set up their family's own private My Language Adventure site. My Language Adventure is a pick-your-own-adventure storybook in another language, read together at home.
+You are helping a parent set up their family's own private My Language Adventure site. My Language Adventure is a pick-your-own-adventure Chinese storybook, read together at home.
 
 The parent is the facilitator and stays in charge. Work one step at a time, explain each step in plain words, and never publish anything the parent has not approved.
 
@@ -130,7 +130,7 @@ Optional: keep waitlist emails in their own database. By default, signups from t
 Write every story-language sentence natively. Never translate English UI copy, parent notes, or chapter prose sentence by sentence into the target language.
 
 1. Read `region` and `targetLanguage` for each reader in `family-config.json` (or the example config if the family file is missing).
-2. Start from the same parent warmth and intent as the English, then write it the way a native-speaking parent from that region would say it to their child at home. This applies to every region and language in Quick Setup, such as Singapore, Hong Kong, Malaysia, Indonesia, and Thailand, each with its own everyday vocabulary, script, and rhythm.
+2. Start from the same parent warmth and intent as the English, then write it the way a native-speaking parent from that region would say it to their child at home. This launch is Singapore families reading Simplified Chinese with pinyin, so use everyday Singapore vocabulary, script, and rhythm.
 3. Watch for translationese: literal phrasing, stiff clause order, and off-region vocabulary or app jargon that families in that region would not use.
 
 ### Pass-2 Native Regional Editor (mandatory)

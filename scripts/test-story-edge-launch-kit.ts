@@ -133,7 +133,7 @@ check('settings has copy kickoff prompt', settings.includes('data-testid="settin
 
 // Hygiene
 const dash = String.fromCharCode(0x2014)
-const banned = [new RegExp('Chinese' + ' Storybook', 'i')] // Real-name privacy scanning runs externally via npm run qa:privacy
+const banned = [new RegExp('My Chinese' + ' Storybook', 'i')] // Real-name privacy scanning runs externally via npm run qa:privacy
 for (const f of ['src/components/StoryEdgeFields.tsx', 'src/pages/SetupPage.tsx', 'src/pages/SettingsPage.tsx', 'src/lib/familyWorkspace.ts', 'src/lib/quickSetupRubric.ts', 'src/setup.css', 'scripts/test-story-edge-launch-kit.ts']) {
   const text = readFileSync(f, 'utf8')
   check('no em dashes in ' + f, !text.includes(dash))

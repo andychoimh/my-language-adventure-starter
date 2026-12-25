@@ -216,7 +216,7 @@ check('settings edits both names and shows them in preview context', settings.in
 // Hygiene across setup/settings files
 const files = ['src/pages/SetupPage.tsx', 'src/pages/SettingsPage.tsx', 'src/lib/familyWorkspace.ts', 'src/lib/chapterPreview.ts', 'src/lib/quickSetupRubric.ts', 'src/setup.css', 'src/main.tsx', 'src/App.tsx', 'scripts/test-quick-setup.ts', 'scripts/test-parent-onboarding-v1.ts']
 const dash = String.fromCharCode(0x2014)
-const banned = [new RegExp('Chinese' + ' Storybook', 'i')] // Real-name privacy scanning runs externally via npm run qa:privacy
+const banned = [new RegExp('My Chinese' + ' Storybook', 'i')] // Real-name privacy scanning runs externally via npm run qa:privacy
 for (const f of files) {
   const text = readFileSync(f, 'utf8')
   check('no em dashes in ' + f, !text.includes(dash))
