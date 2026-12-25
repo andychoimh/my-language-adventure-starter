@@ -8,7 +8,7 @@ The parent is the facilitator and stays in charge. Work one step at a time, expl
 
 1. If the folder still has this template's git history, detach it: `rm -rf .git && git init`.
 2. If the parent has a GitHub account, help them create a fresh private repository on their own account and push the family folder there.
-3. Never push to `andychoimh/my-language-adventure-template`.
+3. Never push to `andychoimh/my-language-adventure-starter`.
 4. Keep the family repository private.
 
 ## 2. Read the family config

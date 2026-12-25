@@ -1,7 +1,7 @@
 {
   "configVersion": "family-config-v1",
   "template": {
-    "repo": "andychoimh/my-language-adventure-template",
+    "repo": "andychoimh/my-language-adventure-starter",
     "license": "CC BY 4.0",
     "instructionsFile": "AGENTS.md"
   },

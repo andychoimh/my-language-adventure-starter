@@ -526,7 +526,7 @@ export type FamilySiteSpec = ReturnType<typeof buildFamilySiteSpec>
 // AI Kickoff Prompt: the Launch Kit a parent pastes into their own AI coding tool.
 // ---------------------------------------------------------------------------
 
-export const TEMPLATE_REPO = 'andychoimh/my-language-adventure-template'
+export const TEMPLATE_REPO = 'andychoimh/my-language-adventure-starter'
 
 function mergeAvoidFor(c: SetupChoices): string[] {
   return compileRubric(c).pillars.pillar4_familyValuesAndRedLines.pleaseAvoid

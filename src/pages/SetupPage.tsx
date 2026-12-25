@@ -722,7 +722,7 @@ export function SetupPage() {
                       <h3 id="qs-path-builder-title">I'm comfortable with GitHub</h3>
                     </div>
                     <ol className="qs-spinup" data-testid="spinup-checklist">
-                      <li><span className="qs-spinup-num" aria-hidden="true">1</span><span>Clone <a href={'https://github.com/' + TEMPLATE_REPO} target="_blank" rel="noreferrer">andychoimh/my-language-adventure-template</a> (click <strong>Use this template</strong>).</span></li>
+                      <li><span className="qs-spinup-num" aria-hidden="true">1</span><span>Clone <a href={'https://github.com/' + TEMPLATE_REPO} target="_blank" rel="noreferrer">{TEMPLATE_REPO}</a> (click <strong>Use this template</strong>).</span></li>
                       <li><span className="qs-spinup-num" aria-hidden="true">2</span><span>Drop in your downloaded <code>family-config.json</code> and follow <code>AGENTS.md</code>.</span></li>
                       <li><span className="qs-spinup-num" aria-hidden="true">3</span><span>Build and deploy to your own hosting.</span></li>
                     </ol>
