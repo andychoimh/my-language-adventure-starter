@@ -10,6 +10,7 @@ The parent is the facilitator and stays in charge. Work one step at a time, expl
 2. If the parent has a GitHub account, help them create a fresh private repository on their own account and push the family folder there.
 3. Never push to `andychoimh/my-language-adventure-starter`.
 4. Keep the family repository private.
+5. Track the family config in the private family repo. The template's `.gitignore` lists `family-config.json` so a family's details never land in the public template or a public fork. A private family repo is different: once `family-config.json` is saved, run `npm run track:family-config`. It removes that ignore line and stages `family-config.json`. Then commit it to the private family repo. If it stays ignored, a GitHub-connected Cloudflare Pages build cannot see it and falls back to `family-config.example.json`, which ships the demo story.
 
 ## 2. Read the family config
 
@@ -79,7 +80,7 @@ The template ships with two demo readers, Lammy (older) and Piggy (younger). A f
 ## 7. Parent preview before the shelf
 
 1. Start the site locally with `npm run dev` (or `npm run preview` after a build).
-2. Open the 60-second parent preview at `/settings` so the parent can read Chapter 1.
+2. Open the 60-second parent preview at `/settings` so the parent can read Chapter 1. The preview reads the Chapter 1 files in `src/data/chapters/`, so check that it shows the family's own Chapter 1 title, not a demo or sample chapter. The parent can also open `/parent-preview` to read the full chapter.
 3. The parent approves it or asks for a revision. Revise and preview again until the parent approves.
 4. A chapter reaches the child's shelf only after the parent approves it.
 
@@ -87,6 +88,9 @@ The template ships with two demo readers, Lammy (older) and Piggy (younger). A f
 
 1. Only after the parent approves Chapter 1, walk the parent through deploying to their own free Cloudflare Pages account.
 2. Connect the family's private repository, set the build command to `npm run build`, and set the output folder to `dist`.
+   - Before connecting the repository, make sure `family-config.json` is committed to the private family repo (`npm run track:family-config`, then commit and push). Cloudflare builds from the committed files only.
+   - Read the build log. If it shows `WARNING: family-config.json is missing`, the build used the demo config. Stop, commit `family-config.json` to the private repo, and rebuild before sharing the link.
+   - If the parent prefers not to use GitHub, deploy straight from the family folder instead: run `npm run build` there, then `npx wrangler pages deploy dist --project-name <family-project>`. The local `family-config.json` is included in that build.
 3. `npm run build` prepares the Pages output for you:
    - it copies `progress-api/_worker.js` to `dist/_worker.js`, so the progress API under `/api/*` runs on the same site;
    - it writes `dist/_redirects` as `/* /index.html 200`, so a direct link such as `/<reader-id>` loads the book with HTTP 200;

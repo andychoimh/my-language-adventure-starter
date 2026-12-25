@@ -30,7 +30,7 @@ import {
   type DigestCadence,
   type FamilyWorkspace,
 } from '../lib/familyWorkspace'
-import { buildChapterPreview, previewChecklist } from '../lib/chapterPreview'
+import { previewChecklist, settingsChapterPreview } from '../lib/chapterPreview'
 import { getFamilyConfig } from '../lib/familyConfig'
 import { changeParentPin, cleanLivePinInput, isLivePin, pinChangeMessage } from '../lib/parentPin'
 import { StoryEdgeFields, ageChangePatch } from '../components/StoryEdgeFields'
@@ -144,7 +144,9 @@ export function SettingsPage() {
   const edit = (patch: Partial<typeof c>) => commit(updateReaderChoices(workspace, reader.id, patch))
   const toggleVibe = (v: VibeId) => edit({ vibes: c.vibes.includes(v) ? c.vibes.filter((x) => x !== v) : [...c.vibes, v] })
 
-  const preview = buildChapterPreview(reader)
+  const readerIndex = workspace.readers.findIndex((r) => r.id === reader.id)
+  const previewResult = settingsChapterPreview(reader, readerIndex, workspace.readers.length)
+  const preview = previewResult.content
   const badges = previewChecklist(reader)
   const status = reader.preview.status
 
@@ -355,7 +357,13 @@ export function SettingsPage() {
             <p className="qs-helper" data-testid="shelf-note">
               {status === 'approved' ? 'This chapter is ready for your child.' : 'Until you approve it, this chapter stays off your child\'s shelf.'}
             </p>
-            <p className="qs-proto-note qs-proto-note-left">Sample Chapter 1 written from your choices. On a live family site, this shows the freshly written chapter.</p>
+            {previewResult.fromRealChapter ? (
+              <p className="qs-proto-note qs-proto-note-left" data-testid="preview-source-note">
+                This is Chapter 1 as it is written on this site. <Link to="/parent-preview" data-testid="preview-read-full-link">Read the full chapter</Link>
+              </p>
+            ) : (
+              <p className="qs-proto-note qs-proto-note-left" data-testid="preview-source-note">Sample Chapter 1 written from your choices. Once Chapter 1 is written for this reader, this shows that chapter.</p>
+            )}
           </section>
 
           <section className="qs-card" aria-labelledby="qs-reader-title" data-testid="reader-settings">

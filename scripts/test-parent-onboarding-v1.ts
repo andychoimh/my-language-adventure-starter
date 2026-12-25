@@ -18,7 +18,8 @@ import {
   updateParentAccount,
   updateReaderChoices,  
 } from '../src/lib/familyWorkspace'
-import { buildChapterPreview, previewChecklist } from '../src/lib/chapterPreview'
+import { buildChapterPreview, previewChecklist, settingsChapterPreview } from '../src/lib/chapterPreview'
+import { chaptersByProfile } from '../src/data/chapters'
 import { isParentWorkspacePath } from '../src/lib/progressSync'
 
 let failures = 0
@@ -225,6 +226,19 @@ for (const f of files) {
 // Chinese only on masthead and step 1 of setup: settings page has Chinese only in masthead
 const settingsBody = settings.replace(/<header[\s\S]*?<\/header>/g, '')
 check('settings body stays English (Chinese only in masthead)', !/[\u4e00-\u9fff]/.test(settingsBody))
+
+// Settings preview reads the real Chapter 1 on this site
+{
+  const ids = Object.keys(chaptersByProfile)
+  const demo = onboardFamily(null, { ...consented, nickname: 'Lammy', targetLanguageName: '' }, { email: 'parent@example.com', digestCadence: 'weekly' }, 'new', null, now)
+  if (!demo.ok) throw new Error('demo onboarding failed')
+  const first = settingsChapterPreview(demo.workspace.readers[0], 0, 1)
+  const catalogFirst = chaptersByProfile[ids[0]][0]
+  check('settings preview uses the real Chapter 1 on the site', first.fromRealChapter && first.content.title === catalogFirst.title)
+  check('settings preview is not the canned lantern sample when a real chapter exists', !first.content.title.includes('小灯笼的秘密'))
+  const settingsSrc = readFileSync('src/pages/SettingsPage.tsx', 'utf8')
+  check('Settings page calls settingsChapterPreview', settingsSrc.includes('settingsChapterPreview(') && !settingsSrc.includes('buildChapterPreview('))
+}
 
 if (failures) { console.error(failures + ' of ' + count + ' parent onboarding v1 checks failed'); process.exit(1) }
 console.log('=== PARENT ONBOARDING V1: ' + count + '/' + count + ' checks passed ===')

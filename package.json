@@ -20,7 +20,8 @@
     "release:check": "node scripts/release-check.mjs",
     "deploy:safe": "node scripts/deploy-preview-first.mjs",
     "prepare": "node scripts/install-hooks.mjs --prepare",
-    "coldstart:preflight": "node scripts/cold-start-preflight.mjs"
+    "coldstart:preflight": "node scripts/cold-start-preflight.mjs",
+    "track:family-config": "node scripts/track-family-config.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

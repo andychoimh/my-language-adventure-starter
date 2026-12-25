@@ -38,6 +38,7 @@ Best if you already have a GitHub account.
 1. On this repository's GitHub page, click **Use this template**, then **Create a new repository**.
 2. Choose **Private** as the visibility, give it a family name, and create it.
 3. Finish Quick Setup at `/setup` and download your family config, or copy it from the prompt. Save it as `family-config.json` at the root of your new repository.
+   Then run `npm run track:family-config` and commit `family-config.json`. The template ignores that file so family details never reach the public template, but your private repo needs it committed, or a Cloudflare Pages build connected to GitHub will fall back to the demo config.
 4. Open your new repository with your AI helper and say: "Read AGENTS.md and family-config.json, then build Chapter 1 for each reader."
 5. Review Chapter 1 in the 60-second parent preview. Approve it, or ask for a revision.
 6. Deploy for free on Cloudflare Pages: connect your private repository, set the build command to `npm run build` and the output folder to `dist`, and keep the project private to your family by sharing the link only with people you trust.

@@ -1,9 +1,14 @@
-// 60-second parent chapter preview: a sample incoming Chapter 1 built from the reader's own rubric,
-// plus the guardrail checklist a parent glances over before the chapter reaches the child's shelf.
-// Local prototype only. The sample is written ahead of time; a live site would show the freshly generated chapter.
+// 60-second parent chapter preview, plus the guardrail checklist a parent glances over before the
+// chapter reaches the child's shelf.
+// The preview reads the Chapter 1 that is actually on this site (src/data/chapters), so once a
+// family's AI replaces the demo chapters, Parent Settings shows the family's real Chapter 1.
+// Only when no chapter on the site belongs to this reader does it fall back to a sample Chapter 1
+// written ahead of time from the reader's own rubric.
 
 import { AGE_TIERS, compileRubric, type SetupChoices } from './quickSetupRubric'
 import { cleanText, type ReaderRecord } from './familyWorkspace'
+import { chaptersByProfile } from '../data/chapters'
+import type { Chapter, Scene } from '../types'
 
 export type PreviewVocab = { term: string; reading: string; meaning: string }
 
@@ -155,4 +160,98 @@ export function previewChecklist(reader: ReaderRecord): ChecklistBadge[] {
       detail: p4.pleaseAvoid.length ? 'None of these appear in the chapter.' : 'No red lines added yet. You can add some in settings.',
     },
   ]
+}
+
+// ---------------------------------------------------------------------------
+// Real Chapter 1 from this site's catalog
+// ---------------------------------------------------------------------------
+
+function sceneText(scene: Scene): string {
+  return scene.paragraphs.map((paragraph) => paragraph.map((segment) => segment.text).join('')).join('')
+}
+
+function catalogReaderIds(): string[] {
+  return Object.keys(chaptersByProfile).filter((id) => (chaptersByProfile[id] ?? []).length > 0)
+}
+
+/** Chapter 1 for a catalog reader: the chapter numbered 1, else the first chapter that is not a branch variant. */
+function chapterOneOf(list: Chapter[]): Chapter | null {
+  return list.find((c) => c.chapterNumber === 1)
+    ?? list.find((c) => !c.requiredTomorrowPick && !c.parentChapterId)
+    ?? list[0]
+    ?? null
+}
+
+/**
+ * Find the catalog reader that belongs to a Parent Settings reader.
+ * Order: same id, the chapter's home name equals the nickname, the chapter's story name equals the
+ * story-language name, then the same position when Settings and the catalog list the same number of
+ * readers, then the only reader when both have exactly one.
+ */
+export function catalogReaderForSettings(reader: ReaderRecord, index: number, readerCount: number): string | null {
+  const ids = catalogReaderIds()
+  if (!ids.length) return null
+  if (ids.includes(reader.id)) return reader.id
+  const nickname = cleanText(reader.choices.nickname, 24)
+  const storyName = cleanText(reader.choices.targetLanguageName, 24)
+  const first = (id: string) => chaptersByProfile[id][0]
+  if (nickname) {
+    const byName = ids.find((id) => first(id).childName === nickname || id === nickname.toLowerCase())
+    if (byName) return byName
+  }
+  if (storyName) {
+    const byStory = ids.find((id) => first(id).chineseName === storyName)
+    if (byStory) return byStory
+  }
+  if (ids.length === readerCount && index >= 0 && index < ids.length) return ids[index]
+  if (ids.length === 1 && readerCount === 1) return ids[0]
+  return null
+}
+
+/** The real Chapter 1 on this site for a Parent Settings reader, or null when none belongs to them. */
+export function realChapterOneFor(reader: ReaderRecord, index: number, readerCount: number): Chapter | null {
+  const id = catalogReaderForSettings(reader, index, readerCount)
+  return id ? chapterOneOf(chaptersByProfile[id] ?? []) : null
+}
+
+/** Build the 60-second preview from a real chapter on this site. */
+export function previewFromChapter(chapter: Chapter, reader: ReaderRecord): ChapterPreviewContent {
+  const base = buildChapterPreview(reader)
+  const scenes = chapter.scenesBeforeFork ?? []
+  const firstScene = scenes[0]
+  const firstParagraph = firstScene?.paragraphs?.[0]
+  const excerpt = firstParagraph ? firstParagraph.map((segment) => segment.text).join('') : (firstScene ? sceneText(firstScene) : '')
+  const opening = scenes.slice(0, 2).map(sceneText).join(' ').trim()
+  const shortOpening = opening.length > 220 ? opening.slice(0, 220).replace(/[^，。！？]*$/, '') || opening.slice(0, 220) : opening
+  const branchCount = Object.keys(chapter.branches ?? {}).length
+  let beat = shortOpening
+  if (chapter.fork && branchCount) {
+    beat += (beat ? ' ' : '') + 'Then comes a choice: ' + chapter.fork.prompt
+  }
+  const terms = (chapter.keyWords ?? []).slice(0, 6)
+  const vocabulary: PreviewVocab[] = terms.map((term) => {
+    const info = chapter.lexicon?.[term]
+    return { term, reading: info?.pinyin ?? '', meaning: info?.english ?? '' }
+  })
+  const subtitle = chapter.subtitle || ''
+  return {
+    ...base,
+    title: chapter.title,
+    titleGloss: subtitle || null,
+    ageTierLabel: chapter.ageLabel || base.ageTierLabel,
+    lengthLabel: chapter.levelLabel || base.lengthLabel,
+    vocabulary: vocabulary.length ? vocabulary : base.vocabulary,
+    beatSummary: beat || base.beatSummary,
+    excerpt: excerpt || base.excerpt,
+  }
+}
+
+/**
+ * The preview Parent Settings shows: the real Chapter 1 on this site when one belongs to this
+ * reader, otherwise the sample written from the reader's choices.
+ */
+export function settingsChapterPreview(reader: ReaderRecord, index: number, readerCount: number): { content: ChapterPreviewContent; fromRealChapter: boolean; chapterId: string | null } {
+  const real = realChapterOneFor(reader, index, readerCount)
+  if (real) return { content: previewFromChapter(real, reader), fromRealChapter: true, chapterId: real.id }
+  return { content: buildChapterPreview(reader), fromRealChapter: false, chapterId: null }
 }
