@@ -782,3 +782,17 @@
 
 .qs-back-row { width: min(760px, calc(100% - 32px)); margin: 14px auto 0; display: flex; gap: 18px; }
 .qs-back-row a { color: #fbecd0; font-weight: 700; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
+
+.qs-draft-row { margin: 6px 0 0; text-align: center; }
+.qs-draft-clear {
+  background: none;
+  border: 0;
+  padding: 6px 8px;
+  min-height: 44px;
+  color: #f6e2b0;
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

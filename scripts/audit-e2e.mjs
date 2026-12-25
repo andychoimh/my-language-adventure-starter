@@ -191,7 +191,12 @@ for (const path of routes) {
     if (path === '/settings' && label !== 'tablet') {
       const gate = await v.page.locator('[data-testid="settings-pin-gate"]').count()
       const pinField = await v.page.locator('[data-testid="settings-pin"]').count()
-      expect(gate === 1 && pinField === 0, 'P0', `security:settings-gate:${label}`, `/settings shows PIN gate (${gate}) and no settings content (${pinField})`)
+      if (SHOWCASE) {
+        const settings = await v.page.locator('[data-testid="parent-settings"]').count()
+        expect(gate === 0 && settings === 1, 'P0', `security:settings-gate:${label}`, `showcase /settings shows PIN gate (${gate}) and settings content (${settings}), want no PIN gate`)
+      } else {
+        expect(gate === 1 && pinField === 0, 'P0', `security:settings-gate:${label}`, `/settings shows PIN gate (${gate}) and no settings content (${pinField})`)
+      }
     }
     if (path === '/setup' && label === 'desktop') {
       const t = await v.page.locator('[data-testid="parent-pin-setup"]').getAttribute('type').catch(() => null)
@@ -201,8 +206,10 @@ for (const path of routes) {
     }
     if (path === '/settings' && label === 'mobile') {
       // gate link tap target
-      const h = await v.page.locator('.settings-gate-link').first().evaluate((el) => el.getBoundingClientRect().height).catch(() => 0)
-      expect(h >= 44, 'P2', 'mobile:tap-settings-back', `settings gate back link height ${Math.round(h)}px`)
+      if (!SHOWCASE) {
+        const h = await v.page.locator('.settings-gate-link').first().evaluate((el) => el.getBoundingClientRect().height).catch(() => 0)
+        expect(h >= 44, 'P2', 'mobile:tap-settings-back', `settings gate back link height ${Math.round(h)}px`)
+      }
     }
     if (label === 'desktop') {
       const axe = await new AxeBuilder({ page: v.page }).withTags(['wcag2a', 'wcag2aa']).analyze()
@@ -427,6 +434,92 @@ if (SHOWCASE) {
   }
   pos = await y()
   expect(hasNext > 0 && pos <= 2, 'P1', 'scroll-top:reader-next', 'after reader next page scrollY=' + pos + ' nextButtons=' + hasNext + ', want <= 2')
+  await ctx.close()
+}
+
+
+if (SHOWCASE) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } })
+  const page = await ctx.newPage()
+  await page.goto(BASE + '/setup', { waitUntil: 'load' })
+  await page.evaluate(() => localStorage.removeItem('mla_setup_draft_v1'))
+  await page.reload({ waitUntil: 'load' })
+  await page.waitForTimeout(400)
+  await page.locator('[data-testid=consent-checkbox]').check()
+  await page.locator('[data-testid=next-btn]').click()
+  await page.waitForTimeout(300)
+  await page.locator('[data-testid=nickname-input]').fill('Robin')
+  await page.locator('[data-testid=age-9-10]').click()
+  await page.locator('[data-testid=next-btn]').click()
+  await page.waitForTimeout(300)
+  const loves = page.locator('[data-testid=loves-input]')
+  if (await loves.count()) await loves.fill('dinosaur books')
+  const beforeStep = await page.locator('[data-testid=step-count]').innerText()
+
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  await page.waitForTimeout(300)
+  await page.goto(BASE + '/setup', { waitUntil: 'load' })
+  await page.waitForTimeout(500)
+  const restoredStep = await page.locator('[data-testid=step-count]').innerText()
+  const saved = await page.evaluate(() => {
+    try { return JSON.parse(localStorage.getItem('mla_setup_draft_v1') || 'null') } catch { return null }
+  })
+  const restoredName = saved && saved.choices ? saved.choices.nickname : ''
+  const ageOn = saved && saved.choices ? saved.choices.ageTier : ''
+  const savedLoves = saved && saved.choices ? saved.choices.lovesText : ''
+  const lovesShown = await page.locator('[data-testid=loves-input]').inputValue().catch(() => '')
+  await page.locator('[data-testid=back-btn]').click()
+  await page.waitForTimeout(300)
+  const visibleName = await page.locator('[data-testid=nickname-input]').inputValue().catch(() => '')
+  const visibleAge = await page.locator('[data-testid=age-9-10]').getAttribute('aria-pressed').catch(() => null)
+  await page.locator('[data-testid=next-btn]').click()
+  await page.waitForTimeout(300)
+  const backOnStep = await page.locator('[data-testid=step-count]').innerText()
+  expect(restoredStep === beforeStep && backOnStep === beforeStep && restoredName === 'Robin' && ageOn === '9-10' && savedLoves === 'dinosaur books' && lovesShown === 'dinosaur books' && visibleName === 'Robin' && visibleAge === 'true', 'P1', 'setup-draft:return', 'after leaving and returning step=' + restoredStep + ' name=' + restoredName + '/' + visibleName + ' age=' + ageOn + '/' + visibleAge + ' loves=' + savedLoves + '/' + lovesShown + ' want ' + beforeStep + ' Robin 9-10 dinosaur books')
+
+  await page.goBack({ waitUntil: 'load' }).catch(() => {})
+  await page.waitForTimeout(300)
+  await page.goForward({ waitUntil: 'load' }).catch(() => {})
+  await page.waitForTimeout(500)
+  const againStep = await page.locator('[data-testid=step-count]').innerText().catch(() => '')
+  const againSaved = await page.evaluate(() => {
+    try { return JSON.parse(localStorage.getItem('mla_setup_draft_v1') || 'null') } catch { return null }
+  })
+  const againName = againSaved && againSaved.choices ? againSaved.choices.nickname : ''
+  expect(againStep === beforeStep && againName === 'Robin', 'P1', 'setup-draft:history', 'after browser back/forward step=' + againStep + ' name=' + againName)
+
+  const fresh = page.locator('[data-testid=setup-start-fresh]')
+  const freshCount = await fresh.count()
+  if (freshCount) await fresh.click()
+  await page.waitForTimeout(300)
+  const clearedStep = await page.locator('[data-testid=step-count]').innerText()
+  const stored = await page.evaluate(() => localStorage.getItem('mla_setup_draft_v1'))
+  expect(freshCount === 1 && /Step 1 of 4/.test(clearedStep) && !stored, 'P1', 'setup-draft:start-fresh', 'start fresh count=' + freshCount + ' step=' + clearedStep + ' stored=' + stored)
+
+  await page.evaluate(() => localStorage.setItem('mla_setup_draft_v1', '{not json'))
+  await page.reload({ waitUntil: 'load' })
+  await page.waitForTimeout(400)
+  const safeStep = await page.locator('[data-testid=step-count]').innerText()
+  const crashed = await page.locator('[data-testid=quick-setup]').count()
+  expect(crashed === 1 && /Step 1 of 4/.test(safeStep), 'P1', 'setup-draft:corrupt', 'corrupt draft step=' + safeStep + ' setup present=' + crashed)
+
+  await page.locator('[data-testid=consent-checkbox]').check()
+  await page.locator('[data-testid=next-btn]').click()
+  await page.waitForTimeout(250)
+  await page.locator('[data-testid=nickname-input]').fill('Robin')
+  await page.locator('[data-testid=next-btn]').click()
+  await page.waitForTimeout(250)
+  await page.locator('[data-testid=next-btn]').click()
+  await page.waitForTimeout(300)
+  await page.locator('[data-testid=build-site-btn]').click()
+  await page.waitForTimeout(600)
+  const preview = page.locator('[data-testid=open-preview-link]')
+  const previewCount = await preview.count()
+  if (previewCount) await preview.click()
+  await page.waitForTimeout(700)
+  const pinGate = await page.locator('[data-testid=settings-pin-gate], [data-testid=parent-pin-gate]').count()
+  const previewShown = await page.locator('[data-testid=chapter-preview], [data-testid=parent-settings]').count()
+  expect(previewCount === 1 && pinGate === 0 && previewShown > 0, 'P1', 'setup-preview:no-pin', 'preview links=' + previewCount + ' pin gates=' + pinGate + ' preview shown=' + previewShown + ' url=' + page.url())
   await ctx.close()
 }
 

@@ -37,7 +37,9 @@ import {
 } from '../lib/familyWorkspace'
 import { StoryEdgeFields, ageChangePatch } from '../components/StoryEdgeFields'
 import { storyEdgeById } from '../lib/quickSetupRubric'
+import { rememberSettingsUnlocked } from '../lib/parentPin'
 import { scrollPageToTop } from '../lib/scrollPageToTop'
+import { clearSetupDraft, draftHasContent, readSetupDraft, writeSetupDraft } from '../lib/setupDraft'
 import '../setup.css'
 
 const STEP_NAMES = ['Welcome', 'Your Reader', 'Story & Values', 'Story Promise']
@@ -72,8 +74,10 @@ function Toggle({ on, onChange, title, hint, testId }: { on: boolean; onChange: 
 }
 
 export function SetupPage() {
-  const [step, setStep] = useState(1)
-  const [choices, setChoices] = useState<SetupChoices>(DEFAULT_CHOICES)
+  const restoredDraft = useRef(readSetupDraft())
+  const [step, setStep] = useState(() => restoredDraft.current?.step ?? 1)
+  const [choices, setChoices] = useState<SetupChoices>(() => restoredDraft.current?.choices ?? DEFAULT_CHOICES)
+  const [draftPresent, setDraftPresent] = useState(() => Boolean(restoredDraft.current && draftHasContent(restoredDraft.current.step, restoredDraft.current.choices)))
   const [nudge, setNudge] = useState('')
   const [copied, setCopied] = useState(false)
   const [showCounts, setShowCounts] = useState(false)
@@ -99,9 +103,17 @@ export function SetupPage() {
   useEffect(() => {
     if (seeded.current || !workspace || mode === 'new') return
     seeded.current = true
+    if (restoredDraft.current) return
     setChoices(mode === 'sibling' ? siblingSeed(workspace) : freshVersionSeed(workspace, targetReaderId ?? workspace.readers[0].id))
     setStep(mode === 'sibling' ? 2 : 3)
   }, [workspace, mode, targetReaderId])
+
+  useEffect(() => {
+    if (builtReaderId) return
+    if (!draftHasContent(step, choices) && !restoredDraft.current) return
+    writeSetupDraft(step, choices)
+    setDraftPresent(draftHasContent(step, choices))
+  }, [step, choices, builtReaderId])
 
   useEffect(() => {
     document.title = 'Parent Setup · My Language Adventure'
@@ -191,6 +203,9 @@ export function SetupPage() {
     setBuildNudge('')
     setWorkspace(saveWorkspace(result.workspace))
     setBuiltReaderId(result.readerId)
+    rememberSettingsUnlocked()
+    clearSetupDraft()
+    setDraftPresent(false)
     setWaitlistEmail((result.workspace.parentAccount.email || '').trim())
     setWaitlistStatus('idle')
     setWaitlistNote('')
@@ -317,6 +332,18 @@ export function SetupPage() {
           })}
         </ol>
         <p className="qs-step-count" data-testid="step-count">Step {visibleStep} of 4 · {STEP_NAMES[visibleStep - 1]}</p>
+        {draftPresent && !builtReaderId ? (
+          <p className="qs-draft-row">
+            <button type="button" className="qs-draft-clear" data-testid="setup-start-fresh" onClick={() => {
+              clearSetupDraft()
+              restoredDraft.current = null
+              setDraftPresent(false)
+              setChoices(DEFAULT_CHOICES)
+              setStep(1)
+              setNudge('')
+            }}>Start fresh</button>
+          </p>
+        ) : null}
       </nav>
 
       {mode !== 'new' && !builtReaderId ? (

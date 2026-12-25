@@ -6,6 +6,7 @@ import {
   settingsUnlockedThisTab,
   verifyParentPin,
 } from '../lib/parentPin'
+import { IS_SHOWCASE } from '../lib/siteMode'
 import '../setup.css'
 
 const KEYPAD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'back'] as const
@@ -49,7 +50,7 @@ export function SettingsGate({ children }: { children: ReactNode }) {
     setPin(pin + key)
   }
 
-  if (unlocked) return <>{children}</>
+  if (IS_SHOWCASE || unlocked) return <>{children}</>
 
   return (
     <main className="qs-room settings-gate-room" data-testid="settings-pin-gate">
