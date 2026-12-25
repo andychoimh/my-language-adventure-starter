@@ -116,6 +116,7 @@
   margin: 0 0 18px;
 }
 .lp-carousel-tab {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -268,4 +269,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lp-carousel-tab, .lp-carousel-nav, .lp-carousel-pause { transition: none; }
+}
+
+#how {
+  width: min(1120px, calc(100% - 32px));
 }
