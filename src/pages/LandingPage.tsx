@@ -60,7 +60,7 @@ const FEATURES: FeatureSlide[] = [
     tab: 'Adjusts to their age',
     kicker: 'Written for their age',
     title: "Adjusts to your child's age",
-    body: 'Lammy, 小羊, is written for older readers, around age 11, with richer prose. Piggy, 小猪, is written for younger readers, around age 7, with shorter illustrated pages.',
+    body: "Pick your child's age and reading comfort during setup, from early readers up to confident older kids. Each chapter adjusts its length, vocabulary, and pacing to match where they are right now, as you can see in the two demo books below.",
     gif: '/images/features/feature-4-age-tiered-stories.gif',
     poster: '/images/features/feature-4-age-tiered-stories-poster.jpg',
     alt: 'Lammy chapter with richer prose, then the demo shelf, then Piggy chapter with shorter illustrated pages',
