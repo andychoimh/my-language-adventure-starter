@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { DEFAULT_CHOICES, withConsent } from '../src/lib/quickSetupRubric'
 import {
   buildChatOnlyStoryPrompt,
+  buildLocalInteractiveStorybookPrompt,
   buildAiKickoffPrompt,
   buildFamilySiteSpec,
   onboardFamily,
@@ -57,7 +58,9 @@ check('chat prompt asks for a silent Singapore editor second check', prompt.incl
 check('chat prompt gives page size, sentence, and hard-word guidance for the age tier', prompt.includes('Page size in chat: about 120 to 160 Chinese characters') && prompt.includes('Sentences:') && prompt.includes('Hard words:'))
 check('chat prompt starts with a parent-first preview gate', prompt.includes('Parent Preview first') && prompt.includes('2-line setup check') && prompt.includes('Reply ready to start reading') && prompt.includes('Do not switch to reading mode until I reply ready'))
 check('chat prompt reads one page at a time with illustration or scene cue and word helper', prompt.includes('one page at a time') && prompt.includes('Never paste a whole chapter as one wall of text') && prompt.includes('storybook illustration') && prompt.includes('[Scene:') && prompt.includes('word helper'))
-check('chat prompt lists the parent commands', ['- ready:', '- next:', 'word <word>', '- 1, 2, or 3', '- easier:', '- harder:', '- shorter:', '- parent note:'].every((c) => prompt.includes(c)))
+check('chat prompt lists the parent commands with bracketed word placeholder', ['- ready:', '- next:', 'word [word]', '- 1, 2, or 3', '- easier:', '- harder:', '- shorter:', '- parent note:'].every((c) => prompt.includes(c)) && !prompt.includes('<word>'))
+check('chat prompt keeps pinyin in Word helper when pinyin off is used', prompt.includes('remove line-by-line pinyin from story sentences ONLY, while keeping pinyin inside the Word helper items'))
+check('chat prompt forbids fetching stock or web images on toggles and next turns', prompt.includes('Never fetch stock photos or web images on pinyin off, pinyin on, word [word], art off, or next turns'))
 check('chat prompt word lookup gives pinyin, English, Singapore example, and saves the stumble', prompt.includes('Give the pinyin, a plain English meaning, and one everyday Singapore example sentence') && prompt.includes('stumbled-word list'))
 check('chat prompt asks for 2 or 3 choices with a one-line hint under each', prompt.includes('2 or 3 distinct options') && prompt.includes('short one-line hint under each option') && prompt.includes('小提示'))
 check('chat prompt puts choices at real turning points', prompt.includes('Put a decision only at a real turning point') && prompt.includes('Chapter 1 should reach a meaningful turning point'))
@@ -69,6 +72,12 @@ check('chat prompt recycles 3 to 5 stumbled words and adapts length', prompt.inc
 check('chat prompt links optional public references and stays self-contained', prompt.includes('https://github.com/andychoimh/my-language-adventure-starter') && prompt.includes('AGENTS.md') && prompt.includes('every rule you need is below') && !prompt.includes('npm'))
 check('chat prompt leaves out parent email and PIN', !prompt.includes('parent@example.com') && !prompt.includes('5927'))
 check('chat prompt keeps the parent as facilitator', prompt.includes('never open a free chat with my child'))
+const localPrompt = buildLocalInteractiveStorybookPrompt(spec)
+check('local interactive prompt carries reader details and leaves out email and PIN', localPrompt.includes('Mei') && localPrompt.includes('Měi') && !localPrompt.includes('parent@example.com') && !localPrompt.includes('5927'))
+check('local interactive prompt forbids hosting and supports Artifact, Canvas, and storybook.html', localPrompt.includes('Do NOT set up GitHub, Cloudflare, databases, or any web hosting') && localPrompt.includes('Claude Artifact') && localPrompt.includes('Canvas') && localPrompt.includes('storybook.html'))
+check('local interactive prompt includes Parent Preview, Word Cards, Web Speech, SVG art, and Chapter 2 handoff', localPrompt.includes('Parent Preview Gate First') && localPrompt.includes('Tap-to-Reveal Word Cards') && localPrompt.includes('window.speechSynthesis') && localPrompt.includes('inline SVG illustration on EVERY page') && localPrompt.includes('Never fetch external images or stock photos') && localPrompt.includes('Continue to Chapter 2'))
+check('local interactive prompt enforces Singapore Simplified Chinese, no erhua, no pillar numbers, no em dashes', localPrompt.includes('Singapore Simplified Chinese') && localPrompt.includes('No Northern erhua') && !/pillar/i.test(localPrompt) && !localPrompt.includes(String.fromCharCode(0x2014)) && !localPrompt.includes(String.fromCharCode(0x2013)))
+
 const kickoff = buildAiKickoffPrompt(spec)
 check('chat prompt has no pillar numbers', !/pillar/i.test(prompt))
 check('kickoff prompt has no pillar numbers in its wording', !/pillar/i.test(kickoff.replace(/"pillars?\d*[^"]*"/g, '')))
@@ -86,7 +95,7 @@ check('doors use literary numerals and emblems', setup.includes('qs-door-num" ar
 check('no generic pill tags on the doors', !setup.includes('qs-path-tag'))
 check('three path cards render', setup.includes('data-testid="path-card-ai"') && setup.includes('data-testid="path-card-builder"') && setup.includes('data-testid="path-card-waitlist"'))
 check('card 1 title and tag', setup.includes('I already use Claude, ChatGPT, Gemini, or similar'))
-check('card 1 has two lanes', setup.includes('data-testid="lane-agent"') && setup.includes('data-testid="lane-chat"') && setup.includes('Build a storybook app with an AI agent') && setup.includes('Read right inside your AI chat'))
+check('card 1 has two lanes with 2-way interactive toggle', setup.includes('data-testid="lane-agent"') && setup.includes('data-testid="lane-chat"') && setup.includes('Build an interactive storybook') && setup.includes('data-testid="app-mode-toggle"') && setup.includes('data-testid="app-mode-local"') && setup.includes('data-testid="app-mode-hosted"') && setup.includes('Inside your AI app') && setup.includes('Permanent family link') && setup.includes('Read right inside your AI chat'))
 check('card 1 copy buttons', setup.includes('Copy Full-Site Kickoff Prompt') && setup.includes('data-testid="copy-chat-only-prompt"') && setup.includes('Copy Chat-Only Story Prompt'))
 const builderCard = setup.slice(setup.indexOf('data-testid="path-card-builder"'), setup.indexOf('data-testid="path-card-waitlist"'))
 check('card 2 three crisp builder steps', setup.includes("I'm comfortable with GitHub") && builderCard.includes('Use this template') && builderCard.includes('follow <code>AGENTS.md</code>') && builderCard.includes('Build and deploy to your own hosting.') && (builderCard.match(/qs-spinup-num/g) || []).length === 3)
@@ -100,7 +109,7 @@ check('Step 5 has no reading-notes email field', !setup.includes('data-testid="p
 check('waitlist email starts from a saved parent email only when one exists', setup.includes("setWaitlistEmail((result.workspace.parentAccount.email || '').trim())"))
 check('waitlist posts to /api/waitlist and never sends a name', setup.includes("fetch('/api/waitlist'") && !/waitlistPayload[\s\S]{0,400}nickname/.test(setup))
 check('waitlist has a confirmation and offline mailto fallback', setup.includes('data-testid="waitlist-confirmation"') && setup.includes('data-testid="waitlist-mailto"'))
-check('path card styles exist', css.includes('.qs-paths') && css.includes('.qs-path-waitlist'))
+check('path card and 2-way toggle styles exist', css.includes('.qs-paths') && css.includes('.qs-path-waitlist') && css.includes('.qs-mode-toggle') && css.includes('.qs-mode-opt'))
 
 // Waitlist endpoint
 const SITE = 'https://your-family-adventure.pages.dev'

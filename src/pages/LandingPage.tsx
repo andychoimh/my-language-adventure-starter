@@ -142,7 +142,7 @@ export function LandingPage() {
 
         <section className="lp-close" aria-labelledby="lp-close-title">
           <h2 id="lp-close-title">Set up your family's story</h2>
-          <p>Setup takes a few unhurried minutes. At the end, you choose one of three paths: use your own AI chat app, start from the free starter repo, or join the waitlist for a hosted story.</p>
+          <p>Setup takes a few unhurried minutes. At the end, you choose one of three paths: use your own AI app, build from our free starter kit, or join the waitlist for an online version.</p>
           <Link className="lp-btn lp-btn-primary" to="/setup" data-testid="closing-setup-cta">Set up your family's story</Link>
         </section>
       </main>

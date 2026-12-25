@@ -21,6 +21,7 @@ import {
 import {
   buildAiKickoffPrompt,
   buildChatOnlyStoryPrompt,
+  buildLocalInteractiveStorybookPrompt,
   buildFamilyConfig,
   buildFamilySiteSpec,
   familyConfigFilename,
@@ -93,7 +94,10 @@ export function SetupPage() {
   const [builtReaderId, setBuiltReaderId] = useState<string | null>(null)
   const [buildNudge, setBuildNudge] = useState('')
   const [specCopied, setSpecCopied] = useState(false)
+  const [appMode, setAppMode] = useState<'local' | 'hosted'>('local')
   const [promptCopied, setPromptCopied] = useState(false)
+  const [localDrawerCopied, setLocalDrawerCopied] = useState(false)
+  const [hostedDrawerCopied, setHostedDrawerCopied] = useState(false)
   const [chatCopied, setChatCopied] = useState(false)
   const [waitlistEmail, setWaitlistEmail] = useState('')
   const [waitlistStatus, setWaitlistStatus] = useState<'idle' | 'sending' | 'saved' | 'already' | 'limited' | 'failed'>('idle')
@@ -168,6 +172,7 @@ export function SetupPage() {
   const visibleStep = step >= 4 && !gatesPass ? (consentedNow ? 2 : 1) : step
 
   const builtSpec = useMemo(() => (workspace ? buildFamilySiteSpec(workspace) : null), [workspace])
+  const localAppPrompt = builtSpec ? buildLocalInteractiveStorybookPrompt(builtSpec) : ''
   const kickoffPrompt = builtSpec ? buildAiKickoffPrompt(builtSpec) : ''
   const configJson = builtSpec ? JSON.stringify(buildFamilyConfig(builtSpec), null, 2) : ''
   const chatOnlyPrompt = builtSpec ? buildChatOnlyStoryPrompt(builtSpec) : ''
@@ -220,13 +225,39 @@ export function SetupPage() {
       setSpecCopied(false)
     }
   }
-  const copyPrompt = async () => {
+  const switchAppMode = (nextMode: 'local' | 'hosted') => {
+    setAppMode(nextMode)
+    setPromptCopied(false)
+  }
+
+  const copyAppPrompt = async () => {
+    const text = appMode === 'local' ? localAppPrompt : kickoffPrompt
     try {
-      await navigator.clipboard.writeText(kickoffPrompt)
+      await navigator.clipboard.writeText(text)
       setPromptCopied(true)
       window.setTimeout(() => setPromptCopied(false), 2200)
     } catch {
       setPromptCopied(false)
+    }
+  }
+
+  const copyLocalDrawerPrompt = async () => {
+    try {
+      await navigator.clipboard.writeText(localAppPrompt)
+      setLocalDrawerCopied(true)
+      window.setTimeout(() => setLocalDrawerCopied(false), 2200)
+    } catch {
+      setLocalDrawerCopied(false)
+    }
+  }
+
+  const copyHostedDrawerPrompt = async () => {
+    try {
+      await navigator.clipboard.writeText(kickoffPrompt)
+      setHostedDrawerCopied(true)
+      window.setTimeout(() => setHostedDrawerCopied(false), 2200)
+    } catch {
+      setHostedDrawerCopied(false)
     }
   }
   const copyChatPrompt = async () => {
@@ -404,7 +435,7 @@ export function SetupPage() {
                 <ul>
                   <li>You set the guardrails first, before a single chapter is written.</li>
                   <li>There is no open-ended AI chat with your child. A grown-up runs the story tools.</li>
-                  <li>Every chapter is checked against your family rubric before it reaches the shelf.</li>
+                  <li>Every chapter is checked against your family's story choices before it reaches the shelf.</li>
                   <li>You get a 60-second preview of each new chapter before your child reads it.</li>
                   <li>Every chapter ends cleanly. No streaks, no loot boxes, no infinite scroll.</li>
                 </ul>
@@ -630,7 +661,7 @@ export function SetupPage() {
                 <div className="qs-next" data-testid="what-happens-next">
                   <h3 className="qs-next-title">What happens next</h3>
                   <ol className="qs-next-beats">
-                    <li><span className="qs-next-num" aria-hidden="true">1</span><span><strong>Choose the door that fits you.</strong> Your own AI chat app, the free starter repo, or the hosted waitlist.</span></li>
+                    <li><span className="qs-next-num" aria-hidden="true">1</span><span><strong>Choose the door that fits you.</strong> Use your own AI app, build from our free starter kit, or join the waitlist for an online version.</span></li>
                     <li><span className="qs-next-num" aria-hidden="true">2</span><span><strong>Take a 60-second peek</strong> before your child reads a word.</span></li>
                     <li><span className="qs-next-num" aria-hidden="true">3</span><span><strong>Hand over the book.</strong> Your child's choice at the end shapes Chapter 2.</span></li>
                   </ol>
@@ -648,17 +679,45 @@ export function SetupPage() {
                       </svg>
                       <h3 id="qs-path-ai-title">I already use Claude, ChatGPT, Gemini, or similar</h3>
                     </div>
-                    <p className="qs-door-lead">Copy a prompt below, paste it into your AI tool, and your stories will be built right inside it.</p>
+                    <p className="qs-door-lead">Copy a prompt below and paste it into your AI app. Everything your story needs is already inside.</p>
                     <div className="qs-lane" data-testid="lane-agent">
-                      <h4>Build a storybook app with an AI agent</h4>
-                      <p>Paste this prompt into Claude Code, Cowork, Cursor, Codex, or Grok Bot, and it will build your family's own storybook app for you.</p>
-                      <button type="button" className="qs-btn qs-btn-primary qs-btn-copy-prompt" onClick={copyPrompt} data-testid="copy-kickoff-prompt">
-                        {promptCopied ? 'Copied!' : 'Copy prompt to build the app'}
+                      <h4>Build an interactive storybook</h4>
+                      <div className="qs-mode-toggle" role="radiogroup" aria-label="Choose where your interactive storybook opens" data-testid="app-mode-toggle">
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={appMode === 'local'}
+                          className={'qs-mode-opt' + (appMode === 'local' ? ' is-active' : '')}
+                          onClick={() => switchAppMode('local')}
+                          data-testid="app-mode-local"
+                        >
+                          <span className="qs-mode-title">Inside your AI app</span>
+                          <span className="qs-mode-sub">No website needed</span>
+                        </button>
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={appMode === 'hosted'}
+                          className={'qs-mode-opt' + (appMode === 'hosted' ? ' is-active' : '')}
+                          onClick={() => switchAppMode('hosted')}
+                          data-testid="app-mode-hosted"
+                        >
+                          <span className="qs-mode-title">Permanent family link</span>
+                          <span className="qs-mode-sub">Free hosting</span>
+                        </button>
+                      </div>
+                      <p className="qs-mode-desc" data-testid="app-mode-desc">
+                        {appMode === 'local'
+                          ? 'Opens an interactive storybook with tap-to-read word cards, read-aloud audio, and illustrations right inside Claude or ChatGPT (or as a single file on your computer). No website setup needed. When your child picks a path, just ask your AI to add Chapter 2.'
+                          : 'Creates a permanent private family link your child can open on any phone or tablet, with their reading progress saved across devices. Best pasted into Claude Code, Cowork, Cursor, Codex, or Grok Bot.'}
+                      </p>
+                      <button type="button" className="qs-btn qs-btn-primary qs-btn-copy-prompt" onClick={copyAppPrompt} data-testid="copy-kickoff-prompt">
+                        {promptCopied ? 'Copied!' : appMode === 'local' ? 'Copy prompt for your AI app' : 'Copy prompt for a family website'}
                       </button>
                     </div>
                     <div className="qs-lane" data-testid="lane-chat">
                       <h4>Read right inside your AI chat</h4>
-                      <p>Paste this prompt into a normal chat in Claude, ChatGPT, Gemini, or Grok. Your AI tool will write and run the story right inside the chat so you can read together.</p>
+                      <p>Paste this into a normal chat in Claude, ChatGPT, Gemini, or Grok. Your AI will read the story with you one illustrated page at a time right inside the chat.</p>
                       <button type="button" className="qs-btn qs-btn-primary qs-btn-copy-prompt" onClick={copyChatPrompt} data-testid="copy-chat-only-prompt">
                         {chatCopied ? 'Copied!' : 'Copy prompt for AI chat'}
                       </button>
@@ -753,11 +812,19 @@ export function SetupPage() {
                     <div><dt>Parent PIN</dt><dd data-testid="spec-parent-pin">{builtSpec.parentAccount.parentPin ? 'Set (kept private)' : 'Not set yet'}</dd></div>
                     <div><dt>Safety promise</dt><dd>Always kid-safe · nickname only · no open chat · 60-second parent preview · two-tap delete</dd></div>
                   </dl>
-                  <details className="qs-drawer" data-testid="kickoff-prompt-drawer">
-                    <summary>Peek inside the Full-Site Kickoff Prompt</summary>
+                  <details className="qs-drawer" data-testid="local-prompt-drawer">
+                    <summary>Peek inside the Interactive AI App Prompt (no hosting)</summary>
                     <div className="qs-json-bar">
-                      <p>Exactly what gets copied, with your family config inside.</p>
-                      <button type="button" className="qs-copy" onClick={copyPrompt} data-testid="copy-kickoff-prompt-drawer">{promptCopied ? 'Copied!' : 'Copy Full-Site Kickoff Prompt'}</button>
+                      <p>Exactly what gets copied for a single-file interactive storybook inside your AI app, with no email or PIN.</p>
+                      <button type="button" className="qs-copy" onClick={copyLocalDrawerPrompt} data-testid="copy-local-prompt-drawer">{localDrawerCopied ? 'Copied!' : 'Copy AI App Prompt'}</button>
+                    </div>
+                    <pre className="qs-json" data-testid="local-prompt-text">{localAppPrompt}</pre>
+                  </details>
+                  <details className="qs-drawer" data-testid="kickoff-prompt-drawer">
+                    <summary>Peek inside the Permanent Family Website Prompt</summary>
+                    <div className="qs-json-bar">
+                      <p>Exactly what gets copied for a hosted family website, with your family config inside.</p>
+                      <button type="button" className="qs-copy" onClick={copyHostedDrawerPrompt} data-testid="copy-kickoff-prompt-drawer">{hostedDrawerCopied ? 'Copied!' : 'Copy Full-Site Kickoff Prompt'}</button>
                     </div>
                     <pre className="qs-json" data-testid="kickoff-prompt-text">{kickoffPrompt}</pre>
                   </details>

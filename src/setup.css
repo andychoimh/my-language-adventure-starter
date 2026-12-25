@@ -629,6 +629,85 @@
 .qs-lane { margin-top: 12px; padding: 14px; border-radius: 12px; background: #fff8e8; border: 1px dashed #d8b46a; }
 .qs-lane h4 { margin: 0 0 6px; font-size: 1rem; }
 .qs-lane .qs-btn { margin-top: 4px; }
+
+/* Door I 2-way hosting toggle: tactile warm-parchment bookmarker switch */
+.qs-mode-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  margin: 10px 0 12px;
+  border-radius: 14px;
+  background: #f4e8c8;
+  border: 1px solid #d8b46a;
+}
+.qs-mode-opt {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #5a4326;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.qs-mode-opt:hover:not(.is-active) {
+  background: rgba(255, 250, 240, 0.55);
+  color: #3a2c1a;
+}
+.qs-mode-opt:active {
+  transform: scale(0.98);
+}
+.qs-mode-opt:focus-visible {
+  outline: 2px solid #9d4324;
+  outline-offset: 2px;
+}
+.qs-mode-opt.is-active {
+  background: #fffaf0;
+  color: #9d4324;
+  box-shadow: 0 0 0 1.5px #c85a32, 0 2px 6px rgba(157, 67, 36, 0.14);
+}
+.qs-mode-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.qs-mode-sub {
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #7a6440;
+}
+.qs-mode-opt.is-active .qs-mode-sub {
+  color: #7d341c;
+}
+.qs-mode-desc {
+  margin: 0 0 10px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+@media (max-width: 420px) {
+  .qs-mode-toggle {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qs-mode-opt {
+    transition: none;
+  }
+  .qs-mode-opt:active {
+    transform: none;
+  }
+}
+
 .qs-path .qs-launch-ctas { margin-top: 14px; }
 .qs-path code { font-size: 0.9em; background: #f4e8c8; padding: 1px 5px; border-radius: 5px; }
 .qs-path a { color: #7d341c; }
