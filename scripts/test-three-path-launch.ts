@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { DEFAULT_CHOICES, withConsent } from '../src/lib/quickSetupRubric'
 import {
   buildChatOnlyStoryPrompt,
+  buildAiKickoffPrompt,
   buildFamilySiteSpec,
   onboardFamily,
 } from '../src/lib/familyWorkspace'
@@ -51,13 +52,28 @@ check('chat prompt carries themes and loves', prompt.includes('Mystery') && prom
 check('chat prompt carries Story Edge', prompt.includes('Story Edge: Cozy & calm'))
 check('chat prompt carries values note', prompt.includes('kindness and gratitude') && prompt.includes('respectful family and elder manners'))
 check('chat prompt carries skip list', prompt.includes('Ghosts') && prompt.includes('loud storms'))
-check('chat prompt asks for native regional voice', /natively in the story language/.test(prompt) && /natural, everyday voice/.test(prompt))
-check('chat prompt offers an interactive artifact or glossary', prompt.includes('interactive artifact') && prompt.includes('glossary'))
-check('chat prompt asks for 2 or 3 consequential choices', prompt.includes('2 or 3 clear choices') && prompt.includes('honestly different'))
-check('chat prompt waits for the parent reply with pick and stumbled words', prompt.includes('Then stop and wait for me') && prompt.includes('stumbled on these two words'))
-check('chat prompt needs no GitHub or Cloudflare setup', prompt.includes('No website, GitHub, or hosting is needed') && !prompt.includes('npm') && !prompt.includes('github.com'))
+check('chat prompt asks for native Singapore voice with do and don\'t examples', /natively in the story language/.test(prompt) && prompt.includes('Singapore Simplified Chinese') && prompt.includes('巴士') && prompt.includes('巴刹') && prompt.includes('小贩中心') && prompt.includes('公交车') && prompt.includes('translationese'))
+check('chat prompt asks for a silent Singapore editor second check', prompt.includes('silent second check as a Singapore children\'s book editor'))
+check('chat prompt gives page size, sentence, and hard-word guidance for the age tier', prompt.includes('Page size in chat: about 120 to 160 Chinese characters') && prompt.includes('Sentences:') && prompt.includes('Hard words:'))
+check('chat prompt starts with a parent-first preview gate', prompt.includes('Parent Preview first') && prompt.includes('2-line setup check') && prompt.includes('Reply ready to start reading') && prompt.includes('Do not switch to reading mode until I reply ready'))
+check('chat prompt reads one page at a time with illustration or scene cue and word helper', prompt.includes('one page at a time') && prompt.includes('Never paste a whole chapter as one wall of text') && prompt.includes('storybook illustration') && prompt.includes('[Scene:') && prompt.includes('word helper'))
+check('chat prompt lists the parent commands', ['- ready:', '- next:', 'word <word>', '- 1, 2, or 3', '- easier:', '- harder:', '- shorter:', '- parent note:'].every((c) => prompt.includes(c)))
+check('chat prompt word lookup gives pinyin, English, Singapore example, and saves the stumble', prompt.includes('Give the pinyin, a plain English meaning, and one everyday Singapore example sentence') && prompt.includes('stumbled-word list'))
+check('chat prompt asks for 2 or 3 choices with a one-line hint under each', prompt.includes('2 or 3 distinct options') && prompt.includes('short one-line hint under each option') && prompt.includes('小提示'))
+check('chat prompt puts choices at real turning points', prompt.includes('Put a decision only at a real turning point') && prompt.includes('Chapter 1 should reach a meaningful turning point'))
+check('chat prompt bakes in honest consequences', prompt.includes('honest, age-safe consequences') && prompt.includes('small detour or a muddle'))
+check('chat prompt bakes in trusted grown-ups and growth', prompt.includes('Trusted grown-ups are always within reach') && prompt.includes('trying, repairing, and being kind'))
+check('chat prompt bakes in kindly pushback and no automatic praise', prompt.includes('Kindly pushback, never flattery') && prompt.includes('No automatic praise') && prompt.includes('curious question'))
+check('chat prompt bakes in a clean ending and dinner-table spark', prompt.includes('ends cleanly on purpose') && prompt.includes('No quizzes, no comprehension drills, no scores, no streaks') && prompt.includes('dinner-table spark question'))
+check('chat prompt recycles 3 to 5 stumbled words and adapts length', prompt.includes('3 to 5 saved stumbled words') && prompt.includes('make the next chapter shorter'))
+check('chat prompt links optional public references and stays self-contained', prompt.includes('https://github.com/andychoimh/my-language-adventure-starter') && prompt.includes('AGENTS.md') && prompt.includes('every rule you need is below') && !prompt.includes('npm'))
 check('chat prompt leaves out parent email and PIN', !prompt.includes('parent@example.com') && !prompt.includes('5927'))
 check('chat prompt keeps the parent as facilitator', prompt.includes('never open a free chat with my child'))
+const kickoff = buildAiKickoffPrompt(spec)
+check('chat prompt has no pillar numbers', !/pillar/i.test(prompt))
+check('kickoff prompt has no pillar numbers in its wording', !/pillar/i.test(kickoff.replace(/"pillars?\d*[^"]*"/g, '')))
+check('kickoff prompt states the full story guardrails', kickoff.includes('honest, age-safe consequences') && kickoff.includes('no automatic praise') && kickoff.includes('dinner-table spark') && kickoff.includes('Trusted grown-ups'))
+check('prompts have no multi-language leftovers', ['Hong Kong', 'Malaysia', 'Indonesia', 'Thailand', 'Bahasa', 'Traditional Chinese'].every((w) => !prompt.includes(w) && !kickoff.includes(w)))
 
 const setup = readFileSync('src/pages/SetupPage.tsx', 'utf8')
 const css = readFileSync('src/setup.css', 'utf8')
