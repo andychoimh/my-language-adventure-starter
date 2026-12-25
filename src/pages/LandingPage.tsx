@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
+import { FeatureCarousel, type FeatureSlide } from '../components/FeatureCarousel'
 import { HomePage } from './HomePage'
-import { READERS } from '../data/readers'
 import '../landing.css'
 
 const SUBSTACK_URL = 'https://dontaskthebotfirst.substack.com'
@@ -14,31 +14,60 @@ function Emblem({ small }: { small?: boolean }) {
   )
 }
 
-const FEATURES = [
+const FEATURES: FeatureSlide[] = [
   {
-    title: 'Stories that fit their age',
-    body: "Lammy's chapters are written for older readers, around age 11. Piggy's are written for younger readers, around age 7. Each story meets your child where their reading is.",
+    id: 'stories-and-guardrails',
+    tab: 'Their favourites',
+    kicker: 'Inspired by what they love',
+    title: 'Inspired by what they love, with your guardrails',
+    body: 'The adventure can borrow the mood of the books, worlds, and styles your child already loves, from dinosaur books to gentle space stories. You shape it with the guardrails you choose: the values to honour, and how gentle or exciting the story should feel.',
+    gif: '/images/features/feature-1-stories-and-guardrails.gif',
+    poster: '/images/features/feature-1-stories-and-guardrails-poster.jpg',
+    alt: 'Parent setup choosing a story style, typing favourite books, and setting how exciting the adventure feels',
   },
   {
-    title: 'Tap a tricky word',
-    body: 'One tap shows the pinyin, the meaning, and a little audio, without breaking the spell of the story. Words they paused on can come back later, gently, inside a new chapter.',
+    id: 'tap-tricky-word',
+    tab: 'Tap a word',
+    kicker: 'A word, not a wall',
+    title: 'Tap a tricky word, keep the spell',
+    body: 'When a word stops them, one tap opens the pinyin, the meaning, and a little audio. Then the card closes and the story carries on, so looking a word up never feels like leaving the book.',
+    gif: '/images/features/feature-2-tap-tricky-word.gif',
+    poster: '/images/features/feature-2-tap-tricky-word-poster.jpg',
+    alt: 'A chapter page where tapping a Chinese word opens a card with pinyin, meaning, and a hear the word button',
   },
   {
-    title: 'Their choice changes the path',
-    body: 'At every turning point, your child decides what happens next, and the story follows that choice.',
+    id: 'choice-changes-path',
+    tab: 'Their choice',
+    kicker: 'They steer',
+    title: 'Their choice steers the next chapter',
+    body: 'At the end of a chapter, your child picks the direction for tomorrow. The next chapter follows that choice, so the path belongs to them.',
+    gif: '/images/features/feature-3-choice-changes-path.gif',
+    poster: '/images/features/feature-3-choice-changes-path-poster.jpg',
+    alt: 'Chapter ending with two path cards, and one card locked in after it is chosen',
   },
   {
-    title: 'You stay the grown-up in charge',
-    body: 'You set the guardrails before a chapter is written, and you get a 60-second preview of each new chapter before your child reads it.',
+    id: 'age-tiered',
+    tab: 'Reading age',
+    kicker: 'Written for their age',
+    title: 'Written for their real reading age',
+    body: 'Lammy, 小羊, is written for older readers, around age 11, with richer prose. Piggy, 小猪, is written for younger readers, around age 7, with shorter illustrated pages.',
+    gif: '/images/features/feature-4-age-tiered-stories.gif',
+    poster: '/images/features/feature-4-age-tiered-stories-poster.jpg',
+    alt: 'Lammy chapter with richer prose, then the demo shelf, then Piggy chapter with shorter illustrated pages',
   },
   {
-    title: 'No open AI chat with your child',
-    body: 'A grown-up runs the story tools. There is no unguarded chatbot talking to your child alone, and the story never does the thinking for them.',
+    id: 'parent-in-charge',
+    tab: 'You stay in charge',
+    kicker: 'A grown-up drives the tools',
+    title: 'You stay in charge, with zero open AI chat',
+    body: 'You preview the chapter the way your child will see it, and a grown-up runs the story tools. There is no open chatbot talking to your child alone.',
+    gif: '/images/features/feature-5-parent-in-charge.gif',
+    poster: '/images/features/feature-5-parent-in-charge-poster.jpg',
+    alt: 'Parent Preview page, marked as only for the grown-up, switching between the two demo readers',
   },
 ]
 
 export function LandingPage() {
-  const covers = READERS.slice(0, 2)
   return (
     <div className="lp">
       <header className="lp-top">
@@ -67,24 +96,16 @@ export function LandingPage() {
               <a className="lp-text-link" href="#demo">Try a demo chapter</a>
             </div>
           </div>
-          <div className="lp-hero-art" aria-hidden="true">
-            {covers.map((reader) => (
-              <img key={reader.id} src={reader.coverSrc} alt="" width={960} height={540} decoding="async" />
-            ))}
+          <div className="lp-hero-art">
+            <img src="/images/hero-adventure-older.jpg" alt="Two young adventurers holding lanterns on a garden path, with owls flying toward a glowing castle at night" width={960} height={540} decoding="async" />
+            <img src="/images/hero-adventure-younger.jpg" alt="A cheerful green dinosaur on a sunny tropical beach, with palm trees and a bright blue sea" width={960} height={540} decoding="async" />
           </div>
         </section>
 
         <section className="lp-section" id="how" aria-labelledby="lp-how-title">
           <p className="lp-eyebrow">How it works</p>
           <h2 id="lp-how-title">What makes the adventure work</h2>
-          <ul className="lp-features">
-            {FEATURES.map((f) => (
-              <li key={f.title} className="lp-feature">
-                <h3>{f.title}</h3>
-                <p>{f.body}</p>
-              </li>
-            ))}
-          </ul>
+          <FeatureCarousel slides={FEATURES} />
         </section>
 
         <section className="lp-demo" id="demo" aria-labelledby="lp-demo-title">
@@ -100,10 +121,15 @@ export function LandingPage() {
         </section>
 
         <section className="lp-section lp-about" id="why" aria-labelledby="lp-why-title">
-          <p className="lp-eyebrow">Who I am and why I built this</p>
-          <h2 id="lp-why-title">Built by a dad, at our own dining table</h2>
-          <p>I'm Andy Choi, a dad in Singapore. I built My Language Adventure because reading in another language had started to feel like something to get through, rather than something to look forward to.</p>
-          <p>I wanted a story where my child is the hero, where a tricky word is an invitation to tap and listen, and where AI helps write the next chapter only inside guardrails a parent sets. This is a personal parenting project, shared so other families can try it too.</p>
+          <div className="lp-about-copy">
+            <p className="lp-eyebrow">Who I am and why I built this</p>
+            <h2 id="lp-why-title">Built by a dad, at our own dining table</h2>
+            <p>I'm Andy Choi, a dad in Singapore. I built My Language Adventure because reading in another language had started to feel like something to get through, rather than something to look forward to.</p>
+            <p>I wanted stories inspired by the books, worlds, and styles my children already love, shaped by the guardrails we choose at our own table: the values we want a story to honour, and how gentle or exciting it should feel. A tricky word stays an invitation to tap and listen, and AI helps write the next chapter only inside those guardrails. This is a personal parenting project, shared so other families can try it too.</p>
+          </div>
+          <figure className="lp-about-portrait">
+            <img src="/images/family-dining-table.jpg" alt="Andy Choi and his family gathered around their wooden dining table with an open illustrated storybook" width={1000} height={750} decoding="async" />
+          </figure>
         </section>
 
         <section className="lp-section lp-substack" id="substack" aria-labelledby="lp-substack-title">
