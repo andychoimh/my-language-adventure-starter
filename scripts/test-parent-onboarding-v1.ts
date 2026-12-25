@@ -167,7 +167,7 @@ check('/settings route registered', app.includes('path="/settings"'))
 
 // Story-language name alongside the English or home name (fictional placeholders only)
 check('story-language name starts blank and optional', DEFAULT_CHOICES.targetLanguageName === '' && canLeaveStep(3, { ...consented, nickname: 'Milo' }).ok === true)
-const storyNameLabel = '\u4e50\u7c73'
+const storyNameLabel = '\u5c0f\u7f8a'
 const named = onboardFamily(null, { ...consented, nickname: 'Milo', targetLanguageName: ' <i>' + storyNameLabel + '</i> ' }, { email: 'parent@example.com', digestCadence: 'weekly' }, 'new', null, now)
 if (!named.ok) throw new Error('expected story-name onboarding to succeed')
 let nws = named.workspace

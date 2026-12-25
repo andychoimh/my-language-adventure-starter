@@ -196,8 +196,8 @@ export function targetLanguageNameLabel(language: LanguageId): string {
 
 /** Friendly fictional placeholder for the story-language name field. */
 export function targetLanguageNamePlaceholder(language: LanguageId): string {
-  if (language === 'zh-Hans') return 'e.g., \u4e50\u7c73'
-  if (language === 'zh-Hant') return 'e.g., \u6a02\u7c73'
+  if (language === 'zh-Hans') return 'e.g., \u5c0f\u7f8a'
+  if (language === 'zh-Hant') return 'e.g., \u5c0f\u7f8a'
   return 'e.g., Milo'
 }
 

@@ -33,14 +33,32 @@ expect(/default-src 'self'/.test(H(root, 'content-security-policy')), 'P1', 'hea
 expect(H(root, 'x-frame-options') === 'DENY', 'P1', 'headers:xfo', 'X-Frame-Options DENY')
 expect(H(root, 'x-content-type-options') === 'nosniff', 'P1', 'headers:nosniff', 'X-Content-Type-Options nosniff')
 expect(/max-age=\d+/.test(H(root, 'strict-transport-security')), isLocal ? 'P2' : 'P1', 'headers:hsts', 'Strict-Transport-Security present' + (isLocal ? ' (optional on local preview)' : ''))
-expect(/noindex/.test(H(root, 'x-robots-tag')), 'P0', 'privacy:x-robots-tag', 'X-Robots-Tag noindex on /')
+// Public showcase builds are meant to be found. Family builds must stay hidden.
+const SHOWCASE = process.env.VITE_SITE_MODE === 'public-showcase' || process.env.AUDIT_SITE_MODE === 'public-showcase'
+const previewHost = /\.pages\.dev$/.test(new URL(BASE).hostname)
+if (SHOWCASE) {
+  const tag = H(root, 'x-robots-tag')
+  // Cloudflare adds its own X-Robots-Tag: noindex to *.pages.dev preview deployments.
+  const cloudflarePreviewNoindex = previewHost && /noindex/.test(tag)
+  expect(!/noindex/.test(tag) || cloudflarePreviewNoindex, 'P0', 'showcase:x-robots-tag', 'showcase X-Robots-Tag on /: ' + (tag || '(none)') + (cloudflarePreviewNoindex ? ' (Cloudflare preview host adds noindex; production custom domain must not)' : ''))
+} else {
+  expect(/noindex/.test(H(root, 'x-robots-tag')), 'P0', 'privacy:x-robots-tag', 'X-Robots-Tag noindex on /')
+}
 
 const robots = await head('/robots.txt')
 const robotsType = H(robots, 'content-type')
 const robotsBody = await robots.text()
-expect(robots.status === 200 && /text\/plain/.test(robotsType) && /Disallow:\s*\//.test(robotsBody), 'P0', 'privacy:robots', `robots.txt ${robots.status} ${robotsType}`)
+if (SHOWCASE) {
+  expect(robots.status === 200 && /text\/plain/.test(robotsType) && /Allow:\s*\//.test(robotsBody) && !/Disallow:\s*\//.test(robotsBody), 'P0', 'showcase:robots', `showcase robots.txt ${robots.status} ${robotsType}: ${robotsBody.trim().replace(/\n/g, ' ')}`)
+} else {
+  expect(robots.status === 200 && /text\/plain/.test(robotsType) && /Disallow:\s*\//.test(robotsBody), 'P0', 'privacy:robots', `robots.txt ${robots.status} ${robotsType}`)
+}
 const rootHtml = await root.text()
-expect(/<meta name="robots" content="noindex, nofollow"/.test(rootHtml), 'P0', 'privacy:meta-robots', 'meta robots noindex, nofollow in index.html')
+if (SHOWCASE) {
+  expect(!/<meta name="robots"[^>]*noindex/.test(rootHtml), 'P0', 'showcase:meta-robots', 'showcase index.html must not carry a noindex robots meta')
+} else {
+  expect(/<meta name="robots" content="noindex, nofollow"/.test(rootHtml), 'P0', 'privacy:meta-robots', 'meta robots noindex, nofollow in index.html')
+}
 
 // Origin rules. POST with invalid bodies so nothing is ever stored.
 async function postJson(path, origin, body) {
@@ -195,7 +213,12 @@ for (const path of routes) {
     if (path === '/' && label === 'desktop') {
       await v.page.locator('[data-testid="parent-spine"]').click().catch(() => {})
       const links = await v.page.locator('[data-testid="parent-note-links"] a').count()
-      expect(links >= 2, 'P1', 'onboarding:parent-links', `parent links in Note for Parents: ${links}`)
+      if (SHOWCASE) {
+        const settingsLinks = await v.page.locator('[data-testid="parent-note-links"] a[href="/settings"]').count()
+        expect(links >= 1 && settingsLinks === 0, 'P1', 'showcase:parent-links', `showcase Note for Parents links: ${links}, settings links: ${settingsLinks}`)
+      } else {
+        expect(links >= 2, 'P1', 'onboarding:parent-links', `parent links in Note for Parents: ${links}`)
+      }
     }
     await v.ctx.close()
   }
@@ -288,7 +311,11 @@ if (readers.length) {
   const post = (body, o) => fetch(BASE + '/api/change-pin', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(o ? { Origin: o } : {}) }, body: JSON.stringify(body) })
   let res = await post({ newPin: '000000' }, origin)
   let body = await res.text()
-  expect(res.status === 401, 'P1', 'change-pin:missing-current-401', 'POST /api/change-pin without current PIN -> ' + res.status + ' (want 401) ' + body.slice(0, 80))
+  if (SHOWCASE && res.status === 503 && /not configured/.test(body)) {
+    pass('showcase:change-pin-no-db', 'POST /api/change-pin without a progress DB -> 503 not configured (expected on the public showcase)')
+  } else {
+    expect(res.status === 401, 'P1', 'change-pin:missing-current-401', 'POST /api/change-pin without current PIN -> ' + res.status + ' (want 401) ' + body.slice(0, 80))
+  }
   expect(!/sha256|parent_pin_hash/.test(body), 'P0', 'change-pin:no-hash-leak', 'change-pin response does not expose the PIN hash')
   res = await post({ currentPin: '0000', newPin: '000000' }, 'https://evil.example')
   expect(res.status === 403, 'P0', 'change-pin:foreign-origin', 'POST /api/change-pin foreign Origin -> ' + res.status + ' (want 403)')

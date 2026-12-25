@@ -806,6 +806,12 @@ async function handlePost(request, env, ctx) {
   // fault. Older family databases also refuse unknown readers with a CHECK constraint, which used to
   // surface as a 500. Both cases now answer 400 "unknown reader" and nothing is written.
   if ((await eventReaderStatus(env, request, reader)) === "unknown") return json(request, 400, { ok: false, error: "unknown reader" });
+  // No progress database (static or public showcase deploy): validate first, then say there is nowhere to store events.
+  // Unknown readers above still answer 400. Known readers get a quiet local-only answer instead of a 500.
+  if (!env || !env.DB) {
+    if (!DEMO_READERS.includes(reader) && reader !== "test") return json(request, 400, { ok: false, error: "unknown reader" });
+    return json(request, 200, { ok: true, stored: false, mode: "local" });
+  }
 
   let stumble = p.stumbleWords ?? p.stumble_words ?? [];
   if (typeof stumble === "string") { try { stumble = JSON.parse(stumble); } catch { stumble = null; } }

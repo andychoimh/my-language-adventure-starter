@@ -25,7 +25,7 @@
         "readerId": "reader-c4bffb69",
         "storyVersion": 1,
         "nickname": "Lammy",
-        "targetLanguageName": "乐米",
+        "targetLanguageName": "小羊",
         "storyEdge": "bold",
         "avoidTopics": [
           "Ghosts"
@@ -50,7 +50,7 @@
           "pillars": {
             "pillar1_readerProfile": {
               "nickname": "Lammy",
-              "targetLanguageName": "乐米",
+              "targetLanguageName": "小羊",
               "ageTier": "11-12",
               "chapterLengthFeel": "Longer chapters with richer twists and vocabulary",
               "targetHanChars": {
@@ -138,7 +138,7 @@
           "inputsFromThisFamilyOnly": true,
           "writeFor": {
             "heroNickname": "Lammy",
-            "heroNameInStoryLanguage": "乐米",
+            "heroNameInStoryLanguage": "小羊",
             "heroNameInStoryLanguageFallback": null,
             "ageTier": "11-12",
             "chapterLengthFeel": "Longer chapters with richer twists and vocabulary",
@@ -369,7 +369,7 @@
       {
         "readerId": "reader-c4bffb69",
         "englishName": "Lammy",
-        "storyLanguageName": "乐米",
+        "storyLanguageName": "小羊",
         "storyEdge": "bold",
         "avoidTopics": [
           "Ghosts"

@@ -125,7 +125,7 @@
   .lp-hero-art img:nth-child(2) { width: 100%; }
   .lp-features { grid-template-columns: 1fr 1fr; }
 }
-@media (max-width: 860px) {
+@media (max-width: 520px) {
   .lp-brand-en { white-space: normal; }
 }
 @media (max-width: 640px) {

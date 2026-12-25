@@ -314,7 +314,7 @@ export function SetupPage() {
           <p className="qs-brand">My Language Adventure <span lang="zh-Hans">我的语言冒险</span></p>
         </div>
         <span className="qs-masthead-right">
-          {workspace ? <Link to="/settings" className="qs-mast-link" data-testid="masthead-settings-link">Parent settings</Link> : null}
+          {workspace && !IS_SHOWCASE ? <Link to="/settings" className="qs-mast-link" data-testid="masthead-settings-link">Parent settings</Link> : null}
         </span>
       </header>
 

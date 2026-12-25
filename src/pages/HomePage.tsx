@@ -201,12 +201,6 @@ export function HomePage({ variant = 'home' }: { variant?: 'home' | 'demo' | 'em
             <Link to="/settings">Parent settings</Link>
           </>
         ) : null}
-        {variant === 'embedded' ? (
-          <>
-            <span aria-hidden="true"> · </span>
-            <Link to="/demo" data-testid="demo-shelf-link">Open the demo shelf</Link>
-          </>
-        ) : null}
       </footer>
     </main>
   )
