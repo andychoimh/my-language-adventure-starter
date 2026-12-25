@@ -81,7 +81,7 @@ export function LandingPage() {
         <nav className="lp-nav" aria-label="Page">
           <a href="#demo">Try the demo</a>
           <a href="#why">Why I built this</a>
-          <Link className="lp-btn lp-btn-primary lp-nav-cta" to="/setup">Set up your family's story</Link>
+          <Link className="lp-btn lp-btn-primary lp-nav-cta" to="/setup" aria-label="Set up your family's story"><span className="lp-nav-cta-full">Set up your family's story</span><span className="lp-nav-cta-short">Set up</span></Link>
         </nav>
       </header>
 

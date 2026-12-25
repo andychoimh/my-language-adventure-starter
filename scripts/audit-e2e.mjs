@@ -332,6 +332,42 @@ if (readers.length) {
   expect(res.status === 200 && okRegion, 'P1', 'region:launch-region', 'GET /api/region -> ' + res.status + ' ' + JSON.stringify(json) + ' (want a launch region)')
   expect(/no-store/.test(res.headers.get('cache-control') || ''), 'P2', 'region:no-store', 'GET /api/region Cache-Control: ' + (res.headers.get('cache-control') || 'missing'))
 }
+
+if (SHOWCASE) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } })
+  const page = await ctx.newPage()
+  const errors = []
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
+  page.on('pageerror', (e) => errors.push(String(e)))
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  await page.waitForTimeout(800)
+  const fold = await page.evaluate(() => {
+    const header = document.querySelector('.lp-top')
+    const imgs = [...document.querySelectorAll('.lp-hero-art img')]
+    const hs = header ? getComputedStyle(header) : null
+    return {
+      headerH: header ? header.getBoundingClientRect().height : -1,
+      sticky: hs ? hs.position : '',
+      images: imgs.map((img) => ({
+        src: img.getAttribute('src'),
+        bottom: img.getBoundingClientRect().bottom,
+        top: img.getBoundingClientRect().top,
+        w: img.naturalWidth,
+        h: img.naturalHeight,
+      })),
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      y: window.scrollY,
+    }
+  })
+  expect(fold.headerH > 0 && fold.headerH <= 72, 'P1', 'mobile-fold:header-height', '390x844 header height ' + fold.headerH.toFixed(1) + 'px (want <= 72), position ' + fold.sticky)
+  const older = fold.images.find((img) => (img.src || '').includes('hero-adventure-older.jpg'))
+  const younger = fold.images.find((img) => (img.src || '').includes('hero-adventure-younger.jpg'))
+  expect(Boolean(older && younger && older.w > 0 && younger.w > 0 && older.bottom <= 844 && younger.bottom <= 844 && fold.y === 0), 'P1', 'mobile-fold:hero-images', '390x844 hero bottoms older=' + (older ? older.bottom.toFixed(1) : 'missing') + ' younger=' + (younger ? younger.bottom.toFixed(1) : 'missing') + ' (want both <= 844 at y=0)')
+  expect(fold.overflow <= 0, 'P1', 'mobile-fold:overflow', '390x844 horizontal overflow px: ' + fold.overflow)
+  expect(errors.length === 0, 'P1', 'mobile-fold:console', '390x844 console/page errors: ' + errors.length + (errors[0] ? ' ' + errors[0] : ''))
+  await ctx.close()
+}
+
 await browser.close()
 
 const count = (sev) => findings.filter((f) => f.sev === sev).length
