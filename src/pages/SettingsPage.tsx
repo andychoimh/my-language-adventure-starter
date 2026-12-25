@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { scrollPageToTop } from '../lib/scrollPageToTop'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   AGE_TIERS,
@@ -225,7 +226,7 @@ export function SettingsPage() {
     setWorkspace(null)
     setDeleteStage('idle')
     setDeleted(true)
-    window.scrollTo({ top: 0 })
+    scrollPageToTop()
   }
 
   const nicknameList = workspace.readers.map((r) => r.choices.nickname || 'your reader')
@@ -259,7 +260,7 @@ export function SettingsPage() {
                   role="tab"
                   aria-selected={r.id === reader.id}
                   className={'qs-pill' + (r.id === reader.id ? ' is-on' : '')}
-                  onClick={() => { setActiveId(r.id); setHoldOpen(false); setRevisionNote('') }}
+                  onClick={() => { setActiveId(r.id); setHoldOpen(false); setRevisionNote(''); scrollPageToTop() }}
                   data-testid={'reader-tab-' + r.choices.nickname}
                 >
                   <span className="qs-pill-main">{r.choices.nickname || 'Your reader'}</span>

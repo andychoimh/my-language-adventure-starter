@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { scrollPageToTop } from '../lib/scrollPageToTop'
 import { SHELF_PATH } from '../lib/siteMode'
 import { Link } from 'react-router-dom'
 import { ParentPanel } from '../components/ParentPanel'
@@ -360,7 +361,7 @@ export function ReaderPage({ profile }: Props) {
   }
 
   useEffect(() => {
-    window.scrollTo({ top: 0 })
+    scrollPageToTop()
   }, [progress.phase, progress.sceneIndex, progress.branchSceneIndex, recallIndex, selectedChapterId])
 
   useEffect(() => {

@@ -11,10 +11,26 @@ import { ParentPreviewPage } from './pages/ParentPreviewPage'
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { READER_IDS } from './data/readers'
+import { scrollPageToTop } from './lib/scrollPageToTop'
 
 export default function App() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   // Parent pages are in English; the reader and shelf use the story language.
+  useEffect(() => {
+    if (hash) {
+      const id = decodeURIComponent(hash.slice(1))
+      const jump = () => document.getElementById(id)?.scrollIntoView({ behavior: 'auto', block: 'start' })
+      jump()
+      const t1 = window.setTimeout(jump, 80)
+      const t2 = window.setTimeout(jump, 320)
+      return () => {
+        window.clearTimeout(t1)
+        window.clearTimeout(t2)
+      }
+    }
+    scrollPageToTop()
+  }, [pathname, hash])
+
   useEffect(() => {
     document.documentElement.lang = (IS_SHOWCASE && pathname === '/') || pathname === '/setup' || pathname === '/settings' || pathname === '/parent-preview' || pathname.startsWith('/s/') ? 'en' : 'zh-Hans'
   }, [pathname])

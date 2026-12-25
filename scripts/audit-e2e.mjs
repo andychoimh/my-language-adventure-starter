@@ -368,6 +368,68 @@ if (SHOWCASE) {
   await ctx.close()
 }
 
+
+if (SHOWCASE) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } })
+  const page = await ctx.newPage()
+  const bottom = async () => {
+    await page.evaluate(() => window.scrollTo(0, 9999))
+    await page.waitForTimeout(150)
+  }
+  const y = async () => page.evaluate(() => window.scrollY)
+
+  await page.goto(BASE + '/setup', { waitUntil: 'load' })
+  await page.waitForTimeout(500)
+  await page.locator('[data-testid=consent-checkbox]').check()
+  await bottom()
+  await page.locator('[data-testid=next-btn]').click()
+  await page.waitForTimeout(500)
+  let pos = await y()
+  let step = await page.locator('[data-testid=step-count]').innerText()
+  expect(pos <= 2 && /Step 2 of 4/.test(step), 'P1', 'scroll-top:setup-begin', 'after Begin our setup scrollY=' + pos + ' (' + step + '), want <= 2')
+
+  await page.locator('[data-testid=nickname-input]').fill('Robin')
+  await bottom()
+  await page.locator('[data-testid=next-btn]').click()
+  await page.waitForTimeout(500)
+  pos = await y()
+  step = await page.locator('[data-testid=step-count]').innerText()
+  expect(pos <= 2 && /Step 3 of 4/.test(step), 'P1', 'scroll-top:setup-next', 'after Turn the page scrollY=' + pos + ' (' + step + '), want <= 2')
+
+  await bottom()
+  await page.locator('[data-testid=back-btn]').click()
+  await page.waitForTimeout(500)
+  pos = await y()
+  step = await page.locator('[data-testid=step-count]').innerText()
+  expect(pos <= 2 && /Step 2 of 4/.test(step), 'P1', 'scroll-top:setup-back', 'after Back a page scrollY=' + pos + ' (' + step + '), want <= 2')
+
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  await page.waitForTimeout(500)
+  await bottom()
+  await page.locator('[data-testid=hero-setup-cta]').click()
+  await page.waitForTimeout(700)
+  pos = await y()
+  expect(pos <= 2 && page.url().includes('/setup'), 'P1', 'scroll-top:home-to-setup', 'after / to /setup scrollY=' + pos + ' url=' + page.url() + ', want <= 2')
+
+  await page.goto(BASE + '/lammy', { waitUntil: 'load' })
+  await page.waitForTimeout(700)
+  const start = page.getByTestId('start-chapter')
+  if (await start.count()) {
+    await start.click().catch(() => {})
+    await page.waitForTimeout(400)
+  }
+  await bottom()
+  const next = page.getByTestId('next-page')
+  const hasNext = await next.count()
+  if (hasNext) {
+    await next.click()
+    await page.waitForTimeout(600)
+  }
+  pos = await y()
+  expect(hasNext > 0 && pos <= 2, 'P1', 'scroll-top:reader-next', 'after reader next page scrollY=' + pos + ' nextButtons=' + hasNext + ', want <= 2')
+  await ctx.close()
+}
+
 await browser.close()
 
 const count = (sev) => findings.filter((f) => f.sev === sev).length

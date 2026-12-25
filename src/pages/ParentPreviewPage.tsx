@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { scrollPageToTop } from '../lib/scrollPageToTop'
 import { Link } from 'react-router-dom'
 import { StoryText } from '../components/StoryText'
 import { chaptersByProfile } from '../data/chapters'
@@ -35,6 +36,10 @@ export function ParentPreviewPage() {
     setReader(next)
     setChapterId((chaptersByProfile[next] ?? [])[0]?.id ?? '')
   }
+
+  useEffect(() => {
+    scrollPageToTop()
+  }, [reader, chapterId])
 
   const branchKeys = chapter ? Object.keys(chapter.branches ?? {}) : []
 

@@ -37,6 +37,7 @@ import {
 } from '../lib/familyWorkspace'
 import { StoryEdgeFields, ageChangePatch } from '../components/StoryEdgeFields'
 import { storyEdgeById } from '../lib/quickSetupRubric'
+import { scrollPageToTop } from '../lib/scrollPageToTop'
 import '../setup.css'
 
 const STEP_NAMES = ['Welcome', 'Your Reader', 'Story & Values', 'Story Promise']
@@ -112,6 +113,10 @@ export function SetupPage() {
   }, [])
 
   const update = (patch: Partial<SetupChoices>) => setChoices((c) => ({ ...c, ...patch }))
+
+  useEffect(() => {
+    scrollPageToTop()
+  }, [step, builtReaderId])
   const region = regionById(choices.region)
   const language = region.languages.find((l) => l.id === choices.language) ?? region.languages[0]
   const chinese = language.id === 'zh-Hans' || language.id === 'zh-Hant'
@@ -121,7 +126,7 @@ export function SetupPage() {
   const goTo = (next: number) => {
     setNudge('')
     setStep(next)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    scrollPageToTop()
   }
   const next = () => {
     const gate = canLeaveStep(step === 2 ? 3 : step, choices)
@@ -523,18 +528,18 @@ export function SetupPage() {
             </div>
 
             <details className="qs-drawer" data-testid="builtin-guardrails">
-              <summary>Our built-in guardrails (Pillars 5 to 7)</summary>
+              <summary>Our built-in guardrails</summary>
               <div className="qs-guard-list">
                 <div>
-                  <h2 className="qs-pillar-head">Pillar 5 · Growing heroes and trusted grown-ups</h2>
+                  <h2 className="qs-pillar-head">Growing heroes and trusted grown-ups</h2>
                   <p>Your child steers the story. Choices have honest, age-safe consequences, so a hasty pick might mean a detour or a small muddle to untangle. Trusted adults are always within reach when help is needed, and heroes grow by trying, repairing, and being kind.</p>
                 </div>
                 <div>
-                  <h2 className="qs-pillar-head">Pillar 6 · Kindly pushback, never flattery</h2>
+                  <h2 className="qs-pillar-head">Kindly pushback, never flattery</h2>
                   <p>Story companions can kindly disagree, ask "are you sure?", or point out a clue the hero missed. There is no automatic praise. When praise comes, it is specific and earned, and a mistake becomes a curious question rather than a pat on the head.</p>
                 </div>
                 <div>
-                  <h2 className="qs-pillar-head">Pillar 7 · A clean ending and a dinner-table spark</h2>
+                  <h2 className="qs-pillar-head">A clean ending and a dinner-table spark</h2>
                   <p>Every chapter ends on purpose. No streaks, no loot boxes, no infinite scroll. Each ending leaves a small spark for real life, like asking "why did you choose that?" once the screen is closed, or trying one story word at the dinner table.</p>
                 </div>
               </div>
