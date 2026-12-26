@@ -266,11 +266,13 @@ export function SetupPage() {
         {IS_SHOWCASE ? <Link to="/demo">Try the demo shelf</Link> : null}
       </p>
       <header className="qs-masthead">
-        <Emblem small />
-        <div>
-          <p className="qs-kicker">For parents · 给爸爸妈妈</p>
-          <p className="qs-brand">My Language Adventure <span lang="zh-Hans">我的语言冒险</span></p>
-        </div>
+        <Link to="/" className="qs-brand-home" aria-label="My Language Adventure home" data-testid="brand-home-link">
+          <Emblem small />
+          <div>
+            <p className="qs-kicker">For parents · 给爸爸妈妈</p>
+            <p className="qs-brand">My Language Adventure <span lang="zh-Hans">我的语言冒险</span></p>
+          </div>
+        </Link>
         <span className="qs-masthead-right">
           {workspace && !IS_SHOWCASE ? <Link to="/settings" className="qs-mast-link" data-testid="masthead-settings-link">Parent settings</Link> : null}
         </span>

@@ -71,13 +71,13 @@ export function LandingPage() {
   return (
     <div className="lp">
       <header className="lp-top">
-        <a className="lp-brand" href="#top">
+        <Link className="lp-brand" to="/" aria-label="My Language Adventure home" data-testid="brand-home-link">
           <Emblem small />
           <span>
             <span className="lp-brand-en">My Language Adventure</span>
             <span className="lp-brand-zh" lang="zh-Hans">我的语言冒险</span>
           </span>
-        </a>
+        </Link>
         <nav className="lp-nav" aria-label="Page">
           <a href="#demo">Try the demo</a>
           <a href="#why">Why I built this</a>

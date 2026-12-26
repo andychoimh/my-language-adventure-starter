@@ -99,6 +99,7 @@ export function HomePage({ variant = 'home' }: { variant?: 'home' | 'demo' | 'em
       ) : null}
       {variant === 'embedded' ? null : (
       <header className="shelf-sign">
+        <Link to="/" className="shelf-brand-home" aria-label="My Language Adventure home" data-testid="brand-home-link">
         <picture className="shelf-brand">
           <source type="image/webp" srcSet="/brand/emblem.webp" />
           <img src="/brand/emblem-256.png" alt="" aria-hidden="true" width={256} height={256} decoding="async" />
@@ -106,6 +107,7 @@ export function HomePage({ variant = 'home' }: { variant?: 'home' | 'demo' | 'em
         {variant === 'home' && !IS_SHOWCASE ? <p className="shelf-kicker">Private Home Edition</p> : null}
         <h1 className="shelf-title-en">My Language Adventure</h1>
         <p className="shelf-title-zh" lang="zh-Hans">我的语言冒险</p>
+        </Link>
         <p className="shelf-sub">Welcome to the family bookshelf. {shelfLineEn}</p>
         <p className="shelf-sub shelf-sub-zh" lang="zh-Hans"><span>欢迎来到我们家的书架。</span><span>{shelfLineZh}</span><span>接下来往哪里走，由孩子们自己决定。</span></p>
       </header>

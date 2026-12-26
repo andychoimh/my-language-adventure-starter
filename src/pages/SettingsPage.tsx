@@ -117,11 +117,13 @@ export function SettingsPage() {
     return (
       <main className="qs-room" data-testid="settings-empty">
         <header className="qs-masthead">
-          <Emblem small />
-          <div>
-            <p className="qs-kicker">For parents · 给爸爸妈妈</p>
-            <p className="qs-brand">My Language Adventure <span lang="zh-Hans">我的语言冒险</span></p>
-          </div>
+          <Link to="/" className="qs-brand-home" aria-label="My Language Adventure home" data-testid="brand-home-link">
+            <Emblem small />
+            <div>
+              <p className="qs-kicker">For parents · 给爸爸妈妈</p>
+              <p className="qs-brand">My Language Adventure <span lang="zh-Hans">我的语言冒险</span></p>
+            </div>
+          </Link>
         </header>
         <article className="qs-page">
           <section className="qs-step qs-welcome-head">
@@ -200,16 +202,20 @@ export function SettingsPage() {
     scrollPageToTop()
   }
 
+  const readerName = reader.choices.nickname || 'your reader'
+
   const nicknameList = workspace.readers.map((r) => r.choices.nickname || 'your reader')
 
   return (
     <main className="qs-room" data-testid="parent-settings" data-hydrated-from-config={hydratedFromConfig ? "true" : "false"}>
       <header className="qs-masthead">
-        <Emblem small />
-        <div>
-          <p className="qs-kicker">For parents · 给爸爸妈妈</p>
-          <p className="qs-brand">My Language Adventure <span lang="zh-Hans">我的语言冒险</span></p>
-        </div>
+        <Link to="/" className="qs-brand-home" aria-label="My Language Adventure home" data-testid="brand-home-link">
+            <Emblem small />
+            <div>
+              <p className="qs-kicker">For parents · 给爸爸妈妈</p>
+              <p className="qs-brand">My Language Adventure <span lang="zh-Hans">我的语言冒险</span></p>
+            </div>
+        </Link>
         <span className="qs-masthead-right">
           <Link to="/setup" className="qs-mast-link" data-testid="masthead-setup-link">Setup</Link>
         </span>
@@ -221,25 +227,45 @@ export function SettingsPage() {
           <h1>Your family's story, in your hands</h1>
           <p className="qs-lede">Change anything whenever you like. Every little adjustment reshapes your family's build instructions right away, and nothing reaches your child's shelf without you.</p>
           <p className="qs-saved" role="status" data-testid="saved-note" aria-live="polite">{savedNote}</p>
+          <nav className="st-jump" aria-label="Settings sections" data-testid="settings-jump">
+            <a href="#readers">1 · Your readers</a>
+            <a href="#family">2 · Family &amp; parent</a>
+            <a href="#launch-kit">3 · Launch Kit</a>
+            <a href="#clear-device">4 · Clearing the shelf</a>
+          </nav>
 
-          {workspace.readers.length > 1 ? (
-            <div className="qs-pills qs-reader-tabs" role="tablist" aria-label="Readers">
+          <div className="st-section-head" id="readers">
+            <p className="st-section-kicker">1 · Your readers</p>
+            <span className="st-scope st-scope-child" data-testid="scope-readers">One child</span>
+          </div>
+          <h2 className="st-section-title">Each child's own story settings</h2>
+          <p className="st-section-lede">Pick a child below. Everything inside the card under their name applies only to that child.</p>
+          <div className="st-reader-bar" data-testid="reader-selector">
+            <div className="qs-pills qs-reader-tabs st-reader-tabs" role="tablist" aria-label="Readers">
               {workspace.readers.map((r) => (
                 <button
                   key={r.id}
                   type="button"
                   role="tab"
                   aria-selected={r.id === reader.id}
-                  className={'qs-pill' + (r.id === reader.id ? ' is-on' : '')}
-                  onClick={() => { setActiveId(r.id); setHoldOpen(false); setRevisionNote(''); scrollPageToTop() }}
+                  className={'qs-pill st-reader-tab' + (r.id === reader.id ? ' is-on' : '')}
+                  onClick={() => { setActiveId(r.id); setHoldOpen(false); setRevisionNote('') }}
                   data-testid={'reader-tab-' + r.choices.nickname}
                 >
                   <span className="qs-pill-main">{r.choices.nickname || 'Your reader'}</span>
-                  <span className="qs-pill-sub">Story version {r.storyVersion}</span>
+                  <span className="qs-pill-sub">{AGE_TIERS.find((t) => t.id === r.choices.ageTier)?.label ?? ''} · Story version {r.storyVersion}</span>
                 </button>
               ))}
             </div>
-          ) : null}
+            <Link to="/setup?mode=sibling" className="st-add-child" data-testid="add-sibling-link">+ Add another child</Link>
+          </div>
+
+          <div className="st-reader-panel" role="tabpanel" data-testid="active-reader-panel">
+          <div className="st-reader-banner" data-testid="active-reader-banner">
+            <span className="st-reader-banner-kicker">Just for this child</span>
+            <h3 className="st-reader-banner-title">Editing {readerName}'s settings</h3>
+          </div>
+
 
           {/* Public showcase has no AI backend, so no chapter exists yet for this family. Never show the demo chapter as theirs. */}
           {IS_SHOWCASE ? null : (
@@ -340,9 +366,8 @@ export function SettingsPage() {
           </>
           )}
 
-          <section className="qs-card" aria-labelledby="qs-reader-title" data-testid="reader-settings">
-            <p className="qs-eyebrow">Reader and story</p>
-            <h2 id="qs-reader-title">{c.nickname ? c.nickname + "'s adventure" : 'Your reader\'s adventure'}</h2>
+          <section className="st-sub" aria-labelledby="qs-reader-title" data-testid="reader-settings">
+            <h3 className="st-sub-title" id="qs-reader-title">About {readerName}</h3>
             <p className="qs-helper" data-testid="reader-name-summary">
               {c.nickname || 'Your reader'} on the shelf and in your reading notes
               {c.targetLanguageName ? <> · <span lang={chinese ? c.language : undefined}>{c.targetLanguageName}</span> inside the story</> : ' · a friendly story name inside the story, until you add one'}
@@ -369,7 +394,7 @@ export function SettingsPage() {
               ))}
             </div>
 
-            <h3 className="qs-mini-head">A little help along the way</h3>
+            <h4 className="qs-mini-head st-sub-title">Reading helpers</h4>
             <div className="qs-toggle-list">
               {chinese ? <Toggle on={c.pinyinHints} onChange={(v) => edit({ pinyinHints: v })} title="Tap to reveal pronunciation" testId="settings-toggle-pinyin" /> : null}
               {c.language !== 'en' ? <Toggle on={c.englishHints} onChange={(v) => edit({ englishHints: v })} title="Tap to reveal English hints" testId="settings-toggle-english" /> : null}
@@ -385,7 +410,7 @@ export function SettingsPage() {
               ))}
             </div>
 
-            <h3 className="qs-mini-head">Story vibes</h3>
+            <h4 className="qs-mini-head st-sub-title">Story preferences</h4>
             <div className="qs-pills" role="group" aria-label="Story vibe">
               {VIBES.map((v) => (
                 <button key={v.id} type="button" className={'qs-pill' + (c.vibes.includes(v.id) ? ' is-on' : '')} aria-pressed={c.vibes.includes(v.id)} onClick={() => toggleVibe(v.id)} data-testid={'settings-vibe-' + v.id}>
@@ -416,7 +441,22 @@ export function SettingsPage() {
             </label>
           </section>
 
-          <section className="qs-card qs-account" aria-labelledby="qs-email-title" data-testid="email-settings">
+          <div className="st-sub st-reader-actions" data-testid="spin-up">
+            <h4 className="st-sub-title">A fresh story for {readerName}</h4>
+            <p className="qs-helper">Start a new story version for {readerName} without losing anything you have set. To add a brother or sister, use "+ Add another child" above.</p>
+            <div className="qs-preview-actions">
+              <Link to={'/setup?mode=fresh-version&reader=' + encodeURIComponent(reader.id)} className="qs-btn qs-btn-ghost" data-testid="fresh-version-link">Start a fresh story version</Link>
+            </div>
+          </div>
+          </div>
+
+          <div className="st-section-head st-section-break" id="family">
+            <p className="st-section-kicker">2 · Family &amp; parent</p>
+            <span className="st-scope st-scope-family" data-testid="scope-family">Whole family</span>
+          </div>
+          <h2 className="st-section-title">Settings shared by your whole family</h2>
+          <p className="st-section-lede">These apply to every child, no matter which child is reading.</p>
+          <section className="qs-card qs-account st-family-card" aria-labelledby="qs-email-title" data-testid="email-settings">
             <p className="qs-eyebrow">Parent Reading Notes</p>
             <h2 id="qs-email-title">Your email and how often we write</h2>
             <label className="qs-field">
@@ -436,6 +476,7 @@ export function SettingsPage() {
                 </button>
               ))}
             </div>
+            {IS_SHOWCASE ? null : (
             <div className="qs-field qs-pin-field" data-testid="pin-change">
               <span className="qs-label">Change your Parent PIN</span>
               <div className="qs-email-row">
@@ -449,20 +490,17 @@ export function SettingsPage() {
               <span className="qs-helper">Opens the Parent Panel and Parent Settings. Saving here changes the live PIN on the server straight away. Your PIN is never shown or saved in this browser.</span>
               {pinNote ? <span className="qs-nudge" role="status" data-testid="pin-note">{pinNote}</span> : null}
             </div>
+            )}
           </section>
 
-          <section className="qs-card" aria-labelledby="qs-spin-title" data-testid="spin-up">
-            <p className="qs-eyebrow">Growing the shelf</p>
-            <h2 id="qs-spin-title">Another reader, or a fresh story?</h2>
-            <p>Siblings welcome. Add another reader and your email, reading notes, and family values come along, so you only fill in what is new. Or start a fresh story version for {reader.choices.nickname || 'your reader'} without losing anything you have set.</p>
-            <div className="qs-preview-actions">
-              <Link to="/setup?mode=sibling" className="qs-btn qs-btn-ghost" data-testid="add-sibling-link">Add another reader</Link>
-              <Link to={'/setup?mode=fresh-version&reader=' + encodeURIComponent(reader.id)} className="qs-btn qs-btn-ghost" data-testid="fresh-version-link">Start a fresh story version</Link>
-            </div>
-          </section>
 
+          <div className="st-section-head st-section-break" id="launch-kit">
+            <p className="st-section-kicker">3 · Your Launch Kit</p>
+            <span className="st-scope st-scope-launch" data-testid="scope-launch">Launch Kit</span>
+          </div>
+          <h2 className="st-section-title">Get your story</h2>
+          <p className="st-section-lede">Change any reader or family setting above, and these prompts update automatically.</p>
           <section className="qs-card qs-launch-card" aria-labelledby="qs-launch-title" data-testid="settings-launch-kit">
-            <p className="qs-eyebrow">Your Launch Kit</p>
             <h2 id="qs-launch-title">Hand your story to your AI helper</h2>
             <p>Changed a preference or added a reader? Pick how you would like to read, then copy that prompt again. Your AI helper picks up the latest version of your choices. You can peek inside the prompt before you paste it.</p>
             <StorySetupPicker
@@ -475,10 +513,13 @@ export function SettingsPage() {
             />
           </section>
 
+          <div className="st-section-head st-section-break" id="clear-device">
+            <p className="st-section-kicker">4 · Clearing the shelf</p>
+            <span className="st-scope st-scope-account" data-testid="scope-account">Whole account</span>
+          </div>
           <section className="qs-card qs-danger" aria-labelledby="qs-delete-title" data-testid="delete-section">
-            <p className="qs-eyebrow">Clearing the shelf</p>
             <h2 id="qs-delete-title">Delete family story data</h2>
-            <p>If the time ever comes to clear things away, it takes two calm taps, so nothing disappears by accident.</p>
+            <p>This removes all readers and family settings saved in this browser. It takes two calm taps, so nothing disappears by accident.</p>
             {deleteStage === 'idle' ? (
               <button type="button" className="qs-btn qs-btn-danger" onClick={() => setDeleteStage('confirm')} data-testid="delete-tap-1">Delete family story data</button>
             ) : (

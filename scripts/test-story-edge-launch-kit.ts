@@ -133,6 +133,8 @@ check('public showcase hides the chapter preview card on settings', settings.inc
 check('public showcase setup does not promise a chapter preview link', setup.includes('{IS_SHOWCASE ? null : (') && setup.includes('Review or edit your settings') && setup.includes('once your AI writes Chapter 1, before your child reads a word.'))
 check('shared picker embeds peek prompt and view json', picker.includes('Peek inside this prompt') && picker.includes('data-testid="peek-prompt-drawer"') && picker.includes('data-testid="view-config-drawer"') && picker.includes('View family-config.json'))
 check('settings launch kit uses the same shared picker', settings.includes('data-testid="settings-launch-kit"') && settings.includes('<StorySetupPicker') && !settings.includes('settings-copy-kickoff-prompt'))
+check('settings has four scoped sections', ['scope-readers', 'scope-family', 'scope-launch', 'scope-account', 'One child', 'Whole family', 'Whole account', 'active-reader-panel', '+ Add another child'].every((x) => settings.includes(x)))
+check('brand lockup links home on settings, setup, and landing', ['src/pages/SettingsPage.tsx', 'src/pages/SetupPage.tsx', 'src/pages/LandingPage.tsx'].every((f) => readFileSync(f, 'utf8').includes('data-testid="brand-home-link"')))
 
 // Hygiene
 const dash = String.fromCharCode(0x2014)

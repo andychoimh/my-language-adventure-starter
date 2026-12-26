@@ -374,3 +374,6 @@
   .lp-carousel-copy p { margin: 0 0 10px; line-height: 1.45; font-size: 0.98rem; }
   .lp-carousel-controls { gap: 10px; }
 }
+
+.lp-brand:hover .lp-brand-en { text-decoration: underline; text-underline-offset: 4px; }
+.lp-brand:focus-visible { outline: 3px solid #b98a3a; outline-offset: 3px; border-radius: 10px; }

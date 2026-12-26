@@ -170,6 +170,77 @@ for (const vp of viewports) {
   overflow = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth)
   if (overflow > 0) fail(tag + ' /settings horizontal overflow ' + overflow)
 
+  // Redesigned settings: four scoped sections, in order.
+  const scopes = await page.$$eval('[data-testid^="scope-"]', (els) => els.map((el) => el.getAttribute('data-testid') + '=' + (el.textContent || '').trim()))
+  if (scopes.join('|') !== 'scope-readers=One child|scope-family=Whole family|scope-launch=Launch Kit|scope-account=Whole account') fail(tag + ' settings scopes were ' + scopes.join('|'))
+  const order = await page.evaluate(() => ['active-reader-panel', 'email-settings', 'settings-launch-kit', 'delete-section'].map((id) => {
+    const el = document.querySelector('[data-testid="' + id + '"]')
+    return el ? el.getBoundingClientRect().top + window.scrollY : -1
+  }))
+  if (!(order[0] < order[1] && order[1] < order[2] && order[2] < order[3])) fail(tag + ' settings sections out of order ' + order.join(','))
+  const panel = page.getByTestId('active-reader-panel')
+  if (!(await panel.getByTestId('reader-settings').count())) fail(tag + ' reader settings are outside the child panel')
+  if (await panel.getByTestId('email-settings').count()) fail(tag + ' family email sits inside the child panel')
+  if (!(await page.getByTestId('reader-selector').getByTestId('add-sibling-link').count())) fail(tag + ' reader selector is missing + Add another child')
+  if ((await page.getByTestId('reader-selector').locator('[role="tab"]').count()) < 1) fail(tag + ' reader selector shows no child tab')
+
+  // Add a second reader, then switch tabs: only the child panel should change.
+  const familyBefore = await page.getByTestId('email-settings').innerText()
+  await page.getByTestId('add-sibling-link').click()
+  await page.waitForTimeout(500)
+  const nick2 = page.getByTestId('nickname-input')
+  await nick2.fill('Second Reader')
+  for (let i = 0; i < 6; i++) {
+    if (await page.getByTestId('build-site-btn').count()) { await page.getByTestId('build-site-btn').click(); break }
+    await page.getByTestId('next-btn').click()
+    await page.waitForTimeout(300)
+  }
+  await page.getByTestId('what-happens-next').waitFor({ timeout: 15000 })
+  await page.goto(base + '/settings', { waitUntil: 'networkidle' })
+  await page.getByTestId('settings-launch-kit').waitFor({ timeout: 15000 })
+  const tabs = page.getByTestId('reader-selector').locator('[role="tab"]')
+  const tabCount = await tabs.count()
+  if (tabCount !== 2) fail(tag + ' expected 2 reader tabs after adding a sibling, found ' + tabCount)
+  const banners = []
+  for (let i = 0; i < tabCount; i++) {
+    await tabs.nth(i).click()
+    await page.waitForTimeout(200)
+    banners.push((await page.getByTestId('active-reader-banner').innerText()).replace(/\s+/g, ' ').trim())
+    const nickValue = await page.getByTestId('settings-nickname').inputValue()
+    if (!banners[i].includes(nickValue)) fail(tag + ' banner "' + banners[i] + '" does not match nickname field "' + nickValue + '"')
+    if ((await tabs.nth(i).getAttribute('aria-selected')) !== 'true') fail(tag + ' clicked reader tab is not selected')
+  }
+  if (tabCount === 2 && banners[0] === banners[1]) fail(tag + ' switching readers did not change the child panel banner')
+  const familyAfter = await page.getByTestId('email-settings').innerText()
+  if (familyAfter !== familyBefore) fail(tag + ' family settings changed when switching readers')
+  const famTop = await page.getByTestId('scope-family').evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
+  const panelBottom = await panel.evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY)
+  if (!(panelBottom <= famTop + 1)) fail(tag + ' family section is not below the child panel')
+  console.log(tag + ' readers: ' + tabCount + ' tabs, banners: ' + banners.join(' / '))
+  overflow = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth)
+  if (overflow > 0) fail(tag + ' /settings with two readers horizontal overflow ' + overflow)
+
+  // Brand lockup goes home from /settings and /setup.
+  for (const path of ['/settings', '/setup']) {
+    await page.goto(base + path, { waitUntil: 'networkidle' })
+    const brand = page.getByTestId('brand-home-link').first()
+    if (!(await brand.count())) { fail(tag + ' ' + path + ' has no brand home link'); continue }
+    const label = await brand.getAttribute('aria-label')
+    if (label !== 'My Language Adventure home') fail(tag + ' ' + path + ' brand aria-label was ' + label)
+    await brand.click()
+    await page.waitForTimeout(500)
+    const landed = new URL(page.url()).pathname
+    if (landed !== '/') fail(tag + ' brand click from ' + path + ' landed on ' + landed)
+  }
+  await page.goto(base + '/', { waitUntil: 'networkidle' })
+  const homeBrand = page.getByTestId('brand-home-link').first()
+  if (await homeBrand.count()) {
+    await homeBrand.click()
+    await page.waitForTimeout(400)
+    if (new URL(page.url()).pathname !== '/') fail(tag + ' landing brand did not stay on /')
+  } else fail(tag + ' home page has no brand home link')
+  console.log(tag + ' brand lockup returns home from /settings and /setup')
+
   if (errors.length) fail(tag + ' errors: ' + errors.join(' | '))
   else console.log(tag + ' errors: none')
   await context.close()
