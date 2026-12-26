@@ -15,6 +15,9 @@ import {
 import {
   DIGEST_CADENCES,
   buildAiKickoffPrompt,
+  buildChatOnlyStoryPrompt,
+  buildLocalInteractiveStorybookPrompt,
+  TEMPLATE_REPO,
   buildFamilyConfig,
   buildFamilySiteSpec,
   decidePreview,
@@ -34,6 +37,7 @@ import { previewChecklist, settingsChapterPreview } from '../lib/chapterPreview'
 import { getFamilyConfig } from '../lib/familyConfig'
 import { changeParentPin, cleanLivePinInput, isLivePin, pinChangeMessage } from '../lib/parentPin'
 import { StoryEdgeFields, ageChangePatch } from '../components/StoryEdgeFields'
+import { StorySetupPicker } from '../components/StorySetupPicker'
 import { ChoiceRhythmSetting } from '../components/TomorrowChoiceGate'
 import { chaptersByProfile } from '../data/chapters'
 import '../setup.css'
@@ -91,8 +95,6 @@ export function SettingsPage() {
   const [holdOpen, setHoldOpen] = useState(false)
   const [deleteStage, setDeleteStage] = useState<'idle' | 'confirm'>('idle')
   const [deleted, setDeleted] = useState(false)
-  const [specCopied, setSpecCopied] = useState(false)
-  const [promptCopied, setPromptCopied] = useState(false)
   const [savedNote, setSavedNote] = useState('')
 
   useEffect(() => {
@@ -187,40 +189,6 @@ export function SettingsPage() {
 
   const configJson = JSON.stringify(buildFamilyConfig(spec), null, 2)
   const kickoffPrompt = buildAiKickoffPrompt(spec)
-  const copyPrompt = async () => {
-    try {
-      await navigator.clipboard.writeText(kickoffPrompt)
-      setPromptCopied(true)
-      window.setTimeout(() => setPromptCopied(false), 2200)
-    } catch {
-      setPromptCopied(false)
-    }
-  }
-  const copySpec = async () => {
-    try {
-      await navigator.clipboard.writeText(configJson)
-      setSpecCopied(true)
-      window.setTimeout(() => setSpecCopied(false), 2200)
-    } catch {
-      setSpecCopied(false)
-    }
-  }
-  const downloadSpec = () => {
-    try {
-      const blob = new Blob([configJson], { type: 'application/json' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = familyConfigFilename(spec)
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-    } catch {
-      // ignore
-    }
-  }
-
   const confirmDelete = () => {
     // Only reachable from the second tap, after the warning has been shown.
     if (deleteStage !== 'confirm') return
@@ -490,29 +458,16 @@ export function SettingsPage() {
           <section className="qs-card qs-launch-card" aria-labelledby="qs-launch-title" data-testid="settings-launch-kit">
             <p className="qs-eyebrow">Your Launch Kit</p>
             <h2 id="qs-launch-title">Hand your story to your AI helper</h2>
-            <p>Changed a preference or added a reader? Copy the kickoff prompt again and your AI helper, like Cursor, Claude Code, Codex, or Grok Bot, picks up the latest version of your family config.</p>
-            <div className="qs-launch-ctas">
-              <button type="button" className="qs-btn qs-btn-primary" onClick={copyPrompt} data-testid="settings-copy-kickoff-prompt">{promptCopied ? 'Copied!' : 'Copy AI Kickoff Prompt'}</button>
-              <button type="button" className="qs-btn qs-btn-ghost" onClick={downloadSpec} data-testid="settings-download-config">Download family-config.json</button>
-            </div>
+            <p>Changed a preference or added a reader? Pick how you would like to read, then copy that prompt again. Your AI helper picks up the latest version of your choices. You can peek inside the prompt before you paste it.</p>
+            <StorySetupPicker
+              chatPrompt={buildChatOnlyStoryPrompt(spec)}
+              previewPrompt={buildLocalInteractiveStorybookPrompt(spec)}
+              websitePrompt={kickoffPrompt}
+              configJson={configJson}
+              configFilename={familyConfigFilename(spec)}
+              templateRepo={TEMPLATE_REPO}
+            />
           </section>
-
-          <details className="qs-drawer" data-testid="settings-prompt-drawer">
-            <summary>Peek inside the AI Kickoff Prompt</summary>
-            <pre className="qs-json" data-testid="settings-kickoff-prompt-text">{kickoffPrompt}</pre>
-          </details>
-
-          <details className="qs-drawer" data-testid="settings-spec-drawer">
-            <summary>View family-config.json</summary>
-            <div className="qs-json-bar">
-              <p>Compiled live from your settings: <span data-testid="settings-spec-slug">{spec.siteProvisioning.slug}</span></p>
-              <span className="qs-json-actions">
-                <button type="button" className="qs-copy" onClick={copySpec} data-testid="settings-copy-spec">{specCopied ? 'Copied' : 'Copy JSON'}</button>
-                <button type="button" className="qs-copy qs-copy-ghost" onClick={downloadSpec} data-testid="settings-download-spec">Download family-config.json</button>
-              </span>
-            </div>
-            <pre className="qs-json" data-testid="settings-spec-json">{configJson}</pre>
-          </details>
 
           <section className="qs-card qs-danger" aria-labelledby="qs-delete-title" data-testid="delete-section">
             <p className="qs-eyebrow">Clearing the shelf</p>

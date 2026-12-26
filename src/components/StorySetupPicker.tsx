@@ -1,0 +1,162 @@
+import { useId, useState, type KeyboardEvent } from 'react'
+
+// One shared "How would you like to read?" picker, used on /setup, in the /settings Launch Kit,
+// and ready for any future page that shows setup instructions. Keeping it in one place means
+// the three ways to read, the Copy button, and the Peek drawer can never drift apart.
+
+export type DoorMode = 'chat' | 'preview' | 'website'
+
+export const DOOR_OPTIONS: { id: DoorMode; title: string; sub: string; desc: string; button: string }[] = [
+  {
+    id: 'chat',
+    title: 'Chat story',
+    sub: 'Fastest · Read in chat',
+    desc: 'Paste this into a normal chat in ChatGPT, Claude, Gemini, or Grok. Your AI reads the story with you one illustrated page at a time, and you just type next or 1 / 2. No clickable book needed.',
+    button: 'Copy chat story prompt',
+  },
+  {
+    id: 'preview',
+    title: 'Clickable preview',
+    sub: 'Interactive · No website needed',
+    desc: 'Opens a clickable storybook with tap-to-read word cards, read-aloud audio, and illustrations right inside Claude or ChatGPT (or saved as one file on your computer). When your child picks a path, ask your AI to add Chapter 2.',
+    button: 'Copy clickable preview prompt',
+  },
+  {
+    id: 'website',
+    title: 'Family website',
+    sub: 'Permanent link · Free hosting',
+    desc: 'Builds your own private family link that your kids can open anytime on any phone, iPad, or computer, hosted free.',
+    button: 'Copy family website prompt',
+  },
+]
+
+export const WEBSITE_HELPER_NOTE = 'Best with a coding AI like Claude Code, Codex, Cursor, or Grok Bot, which sets up the free website for you.'
+
+type Props = {
+  chatPrompt: string
+  previewPrompt: string
+  websitePrompt: string
+  configJson: string
+  configFilename: string
+  templateRepo: string
+}
+
+export function StorySetupPicker({ chatPrompt, previewPrompt, websitePrompt, configJson, configFilename, templateRepo }: Props) {
+  const [mode, setMode] = useState<DoorMode>('chat')
+  const [copied, setCopied] = useState(false)
+  const [jsonCopied, setJsonCopied] = useState(false)
+  const titleId = useId()
+
+  const promptFor = (m: DoorMode) => (m === 'chat' ? chatPrompt : m === 'preview' ? previewPrompt : websitePrompt)
+  const selected = DOOR_OPTIONS.find((opt) => opt.id === mode) ?? DOOR_OPTIONS[0]
+
+  const choose = (next: DoorMode) => {
+    setMode(next)
+    setCopied(false)
+  }
+
+  const onKey = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const order: DoorMode[] = ['chat', 'preview', 'website']
+    const i = order.indexOf(mode)
+    let nextIndex = -1
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (i + 1) % order.length
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (i + order.length - 1) % order.length
+    if (event.key === 'Home') nextIndex = 0
+    if (event.key === 'End') nextIndex = order.length - 1
+    if (nextIndex < 0) return
+    event.preventDefault()
+    choose(order[nextIndex])
+    const group = event.currentTarget.parentElement
+    group?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[nextIndex]?.focus()
+  }
+
+  const copyPrompt = async () => {
+    try {
+      await navigator.clipboard.writeText(promptFor(mode))
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2200)
+    } catch {
+      setCopied(false)
+    }
+  }
+
+  const copyJson = async () => {
+    try {
+      await navigator.clipboard.writeText(configJson)
+      setJsonCopied(true)
+      window.setTimeout(() => setJsonCopied(false), 2200)
+    } catch {
+      setJsonCopied(false)
+    }
+  }
+
+  const downloadJson = () => {
+    try {
+      const blob = new Blob([configJson], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = configFilename
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch {
+      // ignore
+    }
+  }
+
+  return (
+    <div className="qs-lane ssp" data-testid="story-setup-picker">
+      <h4 id={titleId}>How would you like to read?</h4>
+      <div className="qs-mode-toggle qs-door-picker" role="radiogroup" aria-labelledby={titleId} data-testid="door-picker">
+        {DOOR_OPTIONS.map((opt) => (
+          <button
+            key={opt.id}
+            type="button"
+            role="radio"
+            aria-checked={mode === opt.id}
+            tabIndex={mode === opt.id ? 0 : -1}
+            className={'qs-mode-opt' + (mode === opt.id ? ' is-active' : '')}
+            onClick={() => choose(opt.id)}
+            onKeyDown={onKey}
+            data-testid={'door-option-' + opt.id}
+          >
+            <span className="qs-mode-title">{opt.title}</span>
+            <span className="qs-mode-sub">{opt.sub}</span>
+          </button>
+        ))}
+      </div>
+      <p className="qs-mode-desc" data-testid="door-mode-desc" aria-live="polite">{selected.desc}</p>
+      {mode === 'website' ? (
+        <p className="qs-mode-note" data-testid="website-helper-note">{WEBSITE_HELPER_NOTE}</p>
+      ) : null}
+      <button type="button" className="qs-btn qs-btn-primary qs-btn-copy-prompt" onClick={copyPrompt} data-testid="copy-kickoff-prompt">
+        {copied ? 'Copied!' : selected.button}
+      </button>
+
+      <details className="qs-drawer ssp-peek" data-testid="peek-prompt-drawer">
+        <summary>Peek inside this prompt</summary>
+        <p className="ssp-peek-note" data-testid="peek-prompt-label">This is the {selected.title} prompt, exactly as the Copy button copies it.</p>
+        <pre className="qs-json" data-testid="peek-prompt-text" data-mode={mode}>{promptFor(mode)}</pre>
+      </details>
+
+      {mode === 'website' ? (
+        <div className="ssp-website-extras" data-testid="website-extras">
+          <button type="button" className="qs-btn qs-btn-ghost" onClick={downloadJson} data-testid="download-spec">Download family-config.json</button>
+          <details className="qs-drawer ssp-peek" data-testid="view-config-drawer">
+            <summary>View family-config.json</summary>
+            <div className="qs-json-bar">
+              <p>
+                Your family's setup file. Starter template:{' '}
+                <a href={'https://github.com/' + templateRepo} target="_blank" rel="noreferrer" data-testid="starter-template-link">{templateRepo}</a>
+              </p>
+              <button type="button" className="qs-copy" onClick={copyJson} data-testid="copy-spec">{jsonCopied ? 'Copied' : 'Copy JSON'}</button>
+            </div>
+            <pre className="qs-json" data-testid="build-spec-json">{configJson}</pre>
+          </details>
+        </div>
+      ) : null}
+    </div>
+  )
+}

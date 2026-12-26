@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { IS_SHOWCASE } from '../lib/siteMode'
 import {
@@ -37,6 +37,7 @@ import {
   type FamilyWorkspace,
 } from '../lib/familyWorkspace'
 import { StoryEdgeFields, ageChangePatch } from '../components/StoryEdgeFields'
+import { StorySetupPicker } from '../components/StorySetupPicker'
 import { storyEdgeById } from '../lib/quickSetupRubric'
 import { rememberSettingsUnlocked } from '../lib/parentPin'
 import { scrollPageToTop } from '../lib/scrollPageToTop'
@@ -75,32 +76,6 @@ function Toggle({ on, onChange, title, hint, testId }: { on: boolean; onChange: 
 }
 
 
-type DoorMode = 'chat' | 'preview' | 'website'
-
-const DOOR_OPTIONS: { id: DoorMode; title: string; sub: string; desc: string; button: string }[] = [
-  {
-    id: 'chat',
-    title: 'Chat story',
-    sub: 'Fastest · Read in chat',
-    desc: 'Paste this into a normal chat in ChatGPT, Claude, Gemini, or Grok. Your AI reads the story with you one illustrated page at a time, and you just type next or 1 / 2. No clickable book needed.',
-    button: 'Copy chat story prompt',
-  },
-  {
-    id: 'preview',
-    title: 'Clickable preview',
-    sub: 'Interactive · No website needed',
-    desc: 'Opens a clickable storybook with tap-to-read word cards, read-aloud audio, and illustrations right inside Claude or ChatGPT (or saved as one file on your computer). When your child picks a path, ask your AI to add Chapter 2.',
-    button: 'Copy clickable preview prompt',
-  },
-  {
-    id: 'website',
-    title: 'Family website',
-    sub: 'Permanent link · Free hosting',
-    desc: 'Builds your own private family link that your kids can open anytime on any phone, iPad, or computer, hosted free.',
-    button: 'Copy family website prompt',
-  },
-]
-
 export function SetupPage() {
   const restoredDraft = useRef(readSetupDraft())
   const [step, setStep] = useState(() => restoredDraft.current?.step ?? 1)
@@ -120,14 +95,6 @@ export function SetupPage() {
   const [parentPin, setParentPin] = useState(() => workspace?.parentAccount.parentPin ?? '')
   const [builtReaderId, setBuiltReaderId] = useState<string | null>(null)
   const [buildNudge, setBuildNudge] = useState('')
-  const [specCopied, setSpecCopied] = useState(false)
-  // Door I offers three ways to read, named by what the parent gets. Chat story is the default:
-  // it is the fastest and works in any normal chat in ChatGPT, Claude, Gemini, or Grok.
-  const [doorMode, setDoorMode] = useState<DoorMode>('chat')
-  const [promptCopied, setPromptCopied] = useState(false)
-  const [localDrawerCopied, setLocalDrawerCopied] = useState(false)
-  const [hostedDrawerCopied, setHostedDrawerCopied] = useState(false)
-  const [chatCopied, setChatCopied] = useState(false)
   const [waitlistEmail, setWaitlistEmail] = useState('')
   const [waitlistStatus, setWaitlistStatus] = useState<'idle' | 'sending' | 'saved' | 'already' | 'limited' | 'failed'>('idle')
   const [waitlistNote, setWaitlistNote] = useState('')
@@ -245,74 +212,6 @@ export function SetupPage() {
     setWaitlistNote('')
   }
 
-  const copySpec = async () => {
-    try {
-      await navigator.clipboard.writeText(configJson)
-      setSpecCopied(true)
-      window.setTimeout(() => setSpecCopied(false), 2200)
-    } catch {
-      setSpecCopied(false)
-    }
-  }
-  const switchDoorMode = (nextMode: DoorMode) => {
-    setDoorMode(nextMode)
-    setPromptCopied(false)
-  }
-  const onDoorKey = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const order: DoorMode[] = ['chat', 'preview', 'website']
-    const i = order.indexOf(doorMode)
-    let nextIndex = -1
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (i + 1) % order.length
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (i + order.length - 1) % order.length
-    if (event.key === 'Home') nextIndex = 0
-    if (event.key === 'End') nextIndex = order.length - 1
-    if (nextIndex < 0) return
-    event.preventDefault()
-    switchDoorMode(order[nextIndex])
-    const group = event.currentTarget.parentElement
-    const buttons = group ? group.querySelectorAll<HTMLButtonElement>('[role="radio"]') : null
-    buttons?.[nextIndex]?.focus()
-  }
-
-  const copyAppPrompt = async () => {
-    const text = doorMode === 'chat' ? chatOnlyPrompt : doorMode === 'preview' ? localAppPrompt : kickoffPrompt
-    try {
-      await navigator.clipboard.writeText(text)
-      setPromptCopied(true)
-      window.setTimeout(() => setPromptCopied(false), 2200)
-    } catch {
-      setPromptCopied(false)
-    }
-  }
-
-  const copyLocalDrawerPrompt = async () => {
-    try {
-      await navigator.clipboard.writeText(localAppPrompt)
-      setLocalDrawerCopied(true)
-      window.setTimeout(() => setLocalDrawerCopied(false), 2200)
-    } catch {
-      setLocalDrawerCopied(false)
-    }
-  }
-
-  const copyHostedDrawerPrompt = async () => {
-    try {
-      await navigator.clipboard.writeText(kickoffPrompt)
-      setHostedDrawerCopied(true)
-      window.setTimeout(() => setHostedDrawerCopied(false), 2200)
-    } catch {
-      setHostedDrawerCopied(false)
-    }
-  }
-  const copyChatPrompt = async () => {
-    try {
-      await navigator.clipboard.writeText(chatOnlyPrompt)
-      setChatCopied(true)
-      window.setTimeout(() => setChatCopied(false), 2200)
-    } catch {
-      setChatCopied(false)
-    }
-  }
 
   // Founding Family Waitlist: sends only the parent's email plus region, language, and age tiers.
   // Never sends a child's name. Any failure still ends in a warm confirmation, never an error.
@@ -354,22 +253,6 @@ export function SetupPage() {
       else setWaitlistStatus('failed')
     } catch {
       setWaitlistStatus('failed')
-    }
-  }
-
-  const downloadSpec = () => {
-    try {
-      const blob = new Blob([configJson], { type: 'application/json' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = builtSpec ? familyConfigFilename(builtSpec) : 'family-family-config.json'
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-    } catch {
-      // ignore
     }
   }
 
@@ -705,13 +588,13 @@ export function SetupPage() {
                 <div className="qs-next" data-testid="what-happens-next">
                   <h3 className="qs-next-title">What happens next</h3>
                   <ol className="qs-next-beats">
-                    <li><span className="qs-next-num" aria-hidden="true">1</span><span><strong>Choose the door that fits you.</strong> Use your own AI app, build from our free starter kit, or join the waitlist for an online version.</span></li>
+                    <li><span className="qs-next-num" aria-hidden="true">1</span><span><strong>Choose the door that fits you.</strong> Use your own AI app right now, or join the waitlist for an online version.</span></li>
                     <li><span className="qs-next-num" aria-hidden="true">2</span><span><strong>Take a 60-second peek</strong> before your child reads a word.</span></li>
                     <li><span className="qs-next-num" aria-hidden="true">3</span><span><strong>Hand over the book.</strong> Your child's choice at the end shapes Chapter 2.</span></li>
                   </ol>
                 </div>
 
-                <p className="qs-doors-lead">Three doors. Choose the one that feels like you.</p>
+                <p className="qs-doors-lead">Two doors. Choose the one that feels like you.</p>
                 <div className="qs-paths qs-doors" data-testid="path-cards">
                   <article className="qs-path qs-door qs-path-ai" aria-labelledby="qs-path-ai-title" data-testid="path-card-ai">
                     <div className="qs-door-head">
@@ -724,58 +607,19 @@ export function SetupPage() {
                       <h3 id="qs-path-ai-title">I already use Claude, ChatGPT, Gemini, or similar</h3>
                     </div>
                     <p className="qs-door-lead">Copy a prompt below and paste it into your AI app. Everything your story needs is already inside.</p>
-                    <div className="qs-lane" data-testid="lane-door-picker">
-                      <h4 id="qs-door-pick-title">How would you like to read?</h4>
-                      <div className="qs-mode-toggle qs-door-picker" role="radiogroup" aria-labelledby="qs-door-pick-title" data-testid="door-picker">
-                        {DOOR_OPTIONS.map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            role="radio"
-                            aria-checked={doorMode === opt.id}
-                            tabIndex={doorMode === opt.id ? 0 : -1}
-                            className={'qs-mode-opt' + (doorMode === opt.id ? ' is-active' : '')}
-                            onClick={() => switchDoorMode(opt.id)}
-                            onKeyDown={onDoorKey}
-                            data-testid={'door-option-' + opt.id}
-                          >
-                            <span className="qs-mode-title">{opt.title}</span>
-                            <span className="qs-mode-sub">{opt.sub}</span>
-                          </button>
-                        ))}
-                      </div>
-                      <p className="qs-mode-desc" data-testid="door-mode-desc" aria-live="polite">
-                        {DOOR_OPTIONS.find((opt) => opt.id === doorMode)?.desc}
-                      </p>
-                      <button type="button" className="qs-btn qs-btn-primary qs-btn-copy-prompt" onClick={copyAppPrompt} data-testid="copy-kickoff-prompt">
-                        {promptCopied ? 'Copied!' : DOOR_OPTIONS.find((opt) => opt.id === doorMode)?.button}
-                      </button>
-                    </div>
-                  </article>
-
-                  <article className="qs-path qs-door qs-path-builder" aria-labelledby="qs-path-builder-title" data-testid="path-card-builder">
-                    <div className="qs-door-head">
-                      <span className="qs-door-num" aria-hidden="true">II</span>
-                      <svg className="qs-door-emblem" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-                        <circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" strokeWidth="2.4" />
-                        <path d="M24 12l4 12-4 12-4-12z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-                        <path d="M24 12l4 12h-8z" fill="currentColor" />
-                      </svg>
-                      <h3 id="qs-path-builder-title">I'm comfortable with GitHub</h3>
-                    </div>
-                    <ol className="qs-spinup" data-testid="spinup-checklist">
-                      <li><span className="qs-spinup-num" aria-hidden="true">1</span><span>Clone <a href={'https://github.com/' + TEMPLATE_REPO} target="_blank" rel="noreferrer">{TEMPLATE_REPO}</a> (click <strong>Use this template</strong>).</span></li>
-                      <li><span className="qs-spinup-num" aria-hidden="true">2</span><span>Drop in your downloaded <code>family-config.json</code> and follow <code>AGENTS.md</code>.</span></li>
-                      <li><span className="qs-spinup-num" aria-hidden="true">3</span><span>Build and deploy to your own hosting.</span></li>
-                    </ol>
-                    <div className="qs-launch-ctas">
-                      <button type="button" className="qs-btn qs-btn-ghost" onClick={downloadSpec} data-testid="download-spec">Download family-config.json</button>
-                    </div>
+                    <StorySetupPicker
+                      chatPrompt={chatOnlyPrompt}
+                      previewPrompt={localAppPrompt}
+                      websitePrompt={kickoffPrompt}
+                      configJson={configJson}
+                      configFilename={familyConfigFilename(builtSpec)}
+                      templateRepo={TEMPLATE_REPO}
+                    />
                   </article>
 
                   <article className="qs-path qs-door qs-path-waitlist" aria-labelledby="qs-path-waitlist-title" data-testid="path-card-waitlist">
                     <div className="qs-door-head">
-                      <span className="qs-door-num" aria-hidden="true">III</span>
+                      <span className="qs-door-num" aria-hidden="true">II</span>
                       <svg className="qs-door-emblem" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
                         <path d="M24 6c-2 4-1 6 0 8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
                         <path d="M17 16h14l3 6v14H14V22z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />
@@ -841,41 +685,6 @@ export function SetupPage() {
                     <div><dt>Parent PIN</dt><dd data-testid="spec-parent-pin">{builtSpec.parentAccount.parentPin ? 'Set (kept private)' : 'Not set yet'}</dd></div>
                     <div><dt>Safety promise</dt><dd>Always kid-safe · nickname only · no open chat · 60-second parent preview · two-tap delete</dd></div>
                   </dl>
-                  <details className="qs-drawer" data-testid="local-prompt-drawer">
-                    <summary>Peek inside the Interactive AI App Prompt (no hosting)</summary>
-                    <div className="qs-json-bar">
-                      <p>Exactly what gets copied for a single-file interactive storybook inside your AI app, with no email or PIN.</p>
-                      <button type="button" className="qs-copy" onClick={copyLocalDrawerPrompt} data-testid="copy-local-prompt-drawer">{localDrawerCopied ? 'Copied!' : 'Copy AI App Prompt'}</button>
-                    </div>
-                    <pre className="qs-json" data-testid="local-prompt-text">{localAppPrompt}</pre>
-                  </details>
-                  <details className="qs-drawer" data-testid="kickoff-prompt-drawer">
-                    <summary>Peek inside the Permanent Family Website Prompt</summary>
-                    <div className="qs-json-bar">
-                      <p>Exactly what gets copied for a hosted family website, with your family config inside.</p>
-                      <button type="button" className="qs-copy" onClick={copyHostedDrawerPrompt} data-testid="copy-kickoff-prompt-drawer">{hostedDrawerCopied ? 'Copied!' : 'Copy Full-Site Kickoff Prompt'}</button>
-                    </div>
-                    <pre className="qs-json" data-testid="kickoff-prompt-text">{kickoffPrompt}</pre>
-                  </details>
-                  <details className="qs-drawer" data-testid="chat-only-prompt-drawer">
-                    <summary>Peek inside the Chat-Only Story Prompt</summary>
-                    <div className="qs-json-bar">
-                      <p>Exactly what gets copied for regular chat, with no email or PIN.</p>
-                      <button type="button" className="qs-copy" onClick={copyChatPrompt} data-testid="copy-chat-only-prompt-drawer">{chatCopied ? 'Copied!' : 'Copy Chat-Only Story Prompt'}</button>
-                    </div>
-                    <pre className="qs-json" data-testid="chat-only-prompt-text">{chatOnlyPrompt}</pre>
-                  </details>
-                  <details className="qs-drawer" data-testid="build-spec-drawer">
-                    <summary>View family-config.json</summary>
-                    <div className="qs-json-bar">
-                      <p>Parent account, the 7-pillar rubric for each reader, Story Edge and skip list, and the safety contract, compiled live.</p>
-                      <span className="qs-json-actions">
-                        <button type="button" className="qs-copy" onClick={copySpec} data-testid="copy-spec">{specCopied ? 'Copied' : 'Copy JSON'}</button>
-                        <button type="button" className="qs-copy qs-copy-ghost" onClick={downloadSpec} data-testid="download-config">Download family-config.json</button>
-                      </span>
-                    </div>
-                    <pre className="qs-json" data-testid="build-spec-json">{configJson}</pre>
-                  </details>
                 </details>
               </section>
             ) : null}

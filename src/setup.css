@@ -915,3 +915,16 @@
   line-height: 1.3;
   text-wrap: balance;
 }
+
+/* Shared story setup picker: peek drawer and family website extras */
+.ssp .qs-btn-copy-prompt { margin-top: 4px; }
+.ssp-peek { margin-top: 12px; }
+.ssp-peek-note { margin: 0 18px 8px; font-size: 0.9rem; color: #6f5b3a; }
+.ssp-website-extras { margin-top: 12px; display: grid; gap: 10px; }
+.ssp-website-extras .qs-btn { justify-self: start; }
+.qs-mode-note { margin: -4px 0 10px; font-size: 0.92rem; line-height: 1.5; color: #6f5b3a; }
+.ssp-peek .qs-json-bar a { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .ssp-website-extras .qs-btn { justify-self: stretch; width: 100%; }
+  .ssp-peek-note { margin: 0 10px 8px; }
+}
