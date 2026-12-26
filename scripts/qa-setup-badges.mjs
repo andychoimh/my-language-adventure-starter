@@ -136,6 +136,9 @@ for (const vp of viewports) {
   if (waitlistBadge !== 'II') fail(tag + ' waitlist door badge is ' + waitlistBadge)
   if (await page.getByTestId('path-card-builder').count()) fail(tag + ' GitHub door is still on /setup')
   if ((await page.getByTestId('waitlist-form').count()) + (await page.getByTestId('waitlist-confirmation').count()) < 1) fail(tag + ' Door II has no waitlist form')
+  if (await page.getByTestId('open-preview-link').count()) fail(tag + ' /setup still links to the chapter preview')
+  const settingsBtn = (await page.getByTestId('open-settings-link').innerText()).trim()
+  if (settingsBtn !== 'Review or edit your settings') fail(tag + ' /setup settings button was "' + settingsBtn + '"')
   const nextText = await page.getByTestId('what-happens-next').innerText()
   if (/starter kit/i.test(nextText)) fail(tag + ' What happens next still mentions the starter kit')
 
@@ -152,6 +155,17 @@ for (const vp of viewports) {
     continue
   }
   if (!page.url().includes('/settings')) fail(tag + ' settings link went to ' + page.url())
+  // Public showcase build: no chapter exists yet, so the demo chapter preview must not appear.
+  const settingsText = await page.locator('body').innerText()
+  const previewCards = await page.getByTestId('chapter-preview').count()
+  if (previewCards) fail(tag + ' /settings still shows the chapter preview card')
+  for (const needle of ['60-second chapter preview', '60-SECOND CHAPTER PREVIEW', '图书馆的灯笼节', '小羊', 'A peek before']) {
+    if (settingsText.toLowerCase().includes(needle.toLowerCase())) fail(tag + ' /settings still shows "' + needle + '"')
+  }
+  if (!(await page.getByTestId('settings-launch-kit').getByTestId('story-setup-picker').count())) fail(tag + ' /settings launch kit is missing the shared picker')
+  if (!(await page.getByTestId('reader-settings').count())) fail(tag + ' /settings family settings are missing')
+  const setupLabel = await page.evaluate(() => document.body.innerText)
+  console.log(tag + ' /settings preview card count: ' + previewCards + ', launch kit picker present')
   await checkPicker(page, '/settings', tag)
   overflow = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth)
   if (overflow > 0) fail(tag + ' /settings horizontal overflow ' + overflow)

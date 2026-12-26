@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { scrollPageToTop } from '../lib/scrollPageToTop'
+import { IS_SHOWCASE } from '../lib/siteMode'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   AGE_TIERS,
@@ -130,7 +131,7 @@ export function SettingsPage() {
             <p className="qs-lede" data-testid={deleted ? 'delete-done-note' : 'empty-note'}>
               {deleted
                 ? 'Your family story data has been removed from this browser. Whenever you feel like beginning again, the setup is here, about two unhurried minutes.'
-                : 'Once you have set up your family story, this is where you can change anything, peek at each new chapter, add a reader, or clear everything.'}
+                : IS_SHOWCASE ? 'Once you have set up your family story, this is where you can change anything, copy your prompts again, add a reader, or clear everything.' : 'Once you have set up your family story, this is where you can change anything, peek at each new chapter, add a reader, or clear everything.'}
             </p>
             <Link to="/setup" className="qs-btn qs-btn-primary" data-testid="empty-setup-link">Start the parent setup</Link>
           </section>
@@ -240,6 +241,9 @@ export function SettingsPage() {
             </div>
           ) : null}
 
+          {/* Public showcase has no AI backend, so no chapter exists yet for this family. Never show the demo chapter as theirs. */}
+          {IS_SHOWCASE ? null : (
+          <>
           <section className="qs-card" aria-labelledby="qs-preview-title" id="preview" data-testid="chapter-preview">
             <div className="qs-preview-head">
               <div>
@@ -333,6 +337,8 @@ export function SettingsPage() {
               <p className="qs-proto-note qs-proto-note-left" data-testid="preview-source-note">Sample Chapter 1 written from your choices. Once Chapter 1 is written for this reader, this shows that chapter.</p>
             )}
           </section>
+          </>
+          )}
 
           <section className="qs-card" aria-labelledby="qs-reader-title" data-testid="reader-settings">
             <p className="qs-eyebrow">Reader and story</p>

@@ -129,6 +129,8 @@ check('skip chips and free text present', fields.includes('SKIP_CHIPS.map') && f
 check('shared picker primary copy button with Copied! feedback', setup.includes('<StorySetupPicker') && picker.includes('data-testid="copy-kickoff-prompt"') && picker.includes("'Copied!'"))
 check('family website option keeps download and hosted free copy', picker.includes('Download family-config.json') && picker.includes("mode === 'website'") && picker.includes('hosted free') && !setup.includes('spinup-checklist'))
 check('launch kit keeps settings and preview links', setup.includes('data-testid="open-settings-link"') && setup.includes('data-testid="open-preview-link"'))
+check('public showcase hides the chapter preview card on settings', settings.includes('{IS_SHOWCASE ? null : (') && settings.includes('data-testid="chapter-preview"') && settings.includes("from '../lib/siteMode'"))
+check('public showcase setup does not promise a chapter preview link', setup.includes('{IS_SHOWCASE ? null : (') && setup.includes('Review or edit your settings') && setup.includes('once your AI writes Chapter 1, before your child reads a word.'))
 check('shared picker embeds peek prompt and view json', picker.includes('Peek inside this prompt') && picker.includes('data-testid="peek-prompt-drawer"') && picker.includes('data-testid="view-config-drawer"') && picker.includes('View family-config.json'))
 check('settings launch kit uses the same shared picker', settings.includes('data-testid="settings-launch-kit"') && settings.includes('<StorySetupPicker') && !settings.includes('settings-copy-kickoff-prompt'))
 

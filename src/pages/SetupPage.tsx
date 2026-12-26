@@ -589,7 +589,7 @@ export function SetupPage() {
                   <h3 className="qs-next-title">What happens next</h3>
                   <ol className="qs-next-beats">
                     <li><span className="qs-next-num" aria-hidden="true">1</span><span><strong>Choose the door that fits you.</strong> Use your own AI app right now, or join the waitlist for an online version.</span></li>
-                    <li><span className="qs-next-num" aria-hidden="true">2</span><span><strong>Take a 60-second peek</strong> before your child reads a word.</span></li>
+                    <li><span className="qs-next-num" aria-hidden="true">2</span><span><strong>Take a 60-second peek</strong> once your AI writes Chapter 1, before your child reads a word.</span></li>
                     <li><span className="qs-next-num" aria-hidden="true">3</span><span><strong>Hand over the book.</strong> Your child's choice at the end shapes Chapter 2.</span></li>
                   </ol>
                 </div>
@@ -671,8 +671,10 @@ export function SetupPage() {
                 </div>
 
                 <div className="qs-built-actions">
-                  <Link to={'/settings?reader=' + encodeURIComponent(builtReaderId)} className="qs-btn qs-btn-ghost" data-testid="open-settings-link">Open Parent Settings</Link>
+                  <Link to={'/settings?reader=' + encodeURIComponent(builtReaderId)} className="qs-btn qs-btn-ghost" data-testid="open-settings-link">{IS_SHOWCASE ? 'Review or edit your settings' : 'Open Parent Settings'}</Link>
+                  {IS_SHOWCASE ? null : (
                   <Link to={'/settings?reader=' + encodeURIComponent(builtReaderId) + '#preview'} className="qs-btn qs-btn-ghost" data-testid="open-preview-link">Peek at the 60-second chapter preview</Link>
+                  )}
                 </div>
 
                 <details className="qs-drawer qs-parent-details" data-testid="parent-details-drawer">
