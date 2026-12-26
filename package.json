@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "validate": "tsx scripts/validate-chapters.ts",
     "check:art": "tsx scripts/check-artwork.ts",
-    "test": "tsx scripts/check-pick-allowlists.ts && tsx scripts/validate-chapters.ts && tsx scripts/test-branch-visibility.ts && tsx scripts/test-choice-flow.ts && tsx scripts/test-catalog-webhook.ts && tsx scripts/test-reader-state.ts && tsx scripts/test-events-and-story-links.ts && tsx scripts/test-pin-and-region.ts && tsx scripts/test-parent-reset.ts && tsx scripts/test-segment-status.ts && tsx scripts/test-daily-stocktake.ts && tsx scripts/test-landing-page.ts && tsx scripts/test-quick-setup.ts && tsx scripts/test-parent-onboarding-v1.ts && tsx scripts/test-story-edge-launch-kit.ts && tsx scripts/test-three-path-launch.ts && tsx scripts/test-choice-rhythm.ts",
+    "test": "tsx scripts/check-pick-allowlists.ts && tsx scripts/validate-chapters.ts && tsx scripts/test-branch-visibility.ts && tsx scripts/test-choice-flow.ts && tsx scripts/test-catalog-webhook.ts && tsx scripts/test-reader-state.ts && tsx scripts/test-events-and-story-links.ts && tsx scripts/test-pin-and-region.ts && tsx scripts/test-parent-reset.ts && tsx scripts/test-segment-status.ts && tsx scripts/test-daily-stocktake.ts && tsx scripts/test-landing-page.ts && tsx scripts/test-quick-setup.ts && tsx scripts/test-parent-onboarding-v1.ts && tsx scripts/test-story-edge-launch-kit.ts && tsx scripts/test-three-path-launch.ts && tsx scripts/test-choice-rhythm.ts && tsx scripts/test-update-ongoing-prompts.ts",
     "polish": "node scripts/polish-prose.mjs",
     "audit:e2e": "node scripts/audit-e2e.mjs",
     "check:privacy": "node scripts/qa-privacy.mjs --all",

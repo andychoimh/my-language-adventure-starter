@@ -139,8 +139,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 28px;
+  flex-shrink: 0;
   width: 28px;
   height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
   background: #f3eadc;
   color: #7a3b1e;
@@ -369,3 +374,6 @@
   .lp-carousel-copy p { margin: 0 0 10px; line-height: 1.45; font-size: 0.98rem; }
   .lp-carousel-controls { gap: 10px; }
 }
+
+.lp-brand:hover .lp-brand-en { text-decoration: underline; text-underline-offset: 4px; }
+.lp-brand:focus-visible { outline: 3px solid #b98a3a; outline-offset: 3px; border-radius: 10px; }
