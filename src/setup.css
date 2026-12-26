@@ -992,7 +992,7 @@
   color: #fffaf0;
 }
 .st-reader-banner-kicker { display: block; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: #e6c98c; }
-.st-reader-banner-title { margin: 2px 0 0; font-size: 1.25rem; color: #fffaf0; }
+.qs-page .st-reader-banner-title { margin: 2px 0 0; font-size: 1.25rem; color: #fffaf0; }
 .st-reader-panel .qs-card,
 .st-reader-panel .st-sub {
   border: 0;
