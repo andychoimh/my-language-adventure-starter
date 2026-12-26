@@ -99,6 +99,56 @@ async function checkPicker(page, where, tag) {
   await picker.getByTestId('door-option-chat').click()
 }
 
+
+const updateExpected = {
+  chat: { button: 'Copy chat update prompt', marker: 'do not restart at Chapter 1' },
+  preview: { button: 'Copy preview update prompt', marker: 'Keep our existing interactive storybook and all chapters already written' },
+  website: { button: 'Copy website update prompt', marker: 'Update family-config.json' },
+}
+
+async function checkIntentSplit(page, tag) {
+  const picker = page.getByTestId('story-setup-picker')
+  if ((await picker.getByTestId('intent-switch').count()) !== 1) { fail(tag + ' /settings launch kit is missing the update or new story switch'); return }
+  const def = await picker.getByTestId('intent-update').getAttribute('aria-checked')
+  if (def !== 'true') fail(tag + ' /settings launch kit does not default to Update ongoing story')
+  const peek = picker.getByTestId('peek-prompt-drawer')
+  if (!(await peek.evaluate((el) => el.open))) await peek.locator('summary').click()
+  for (const id of ['chat', 'preview', 'website']) {
+    await picker.getByTestId('door-option-' + id).click()
+    await page.waitForTimeout(150)
+    const label = (await picker.getByTestId('copy-kickoff-prompt').innerText()).trim()
+    const text = (await picker.getByTestId('peek-prompt-text').textContent()) || ''
+    const intent = await picker.getByTestId('peek-prompt-text').getAttribute('data-intent')
+    const note = (await picker.getByTestId('peek-prompt-label').innerText()).trim()
+    if (label !== updateExpected[id].button) fail(tag + ' /settings update ' + id + ' button label was "' + label + '"')
+    if (!text.includes(updateExpected[id].marker)) fail(tag + ' /settings update ' + id + ' peek is not the update prompt')
+    if (intent !== 'update-ongoing') fail(tag + ' /settings update ' + id + ' peek intent was ' + intent)
+    if (!/update prompt/.test(note)) fail(tag + ' /settings update ' + id + ' peek note was "' + note + '"')
+    if (id === 'website') {
+      if (!(await picker.getByTestId('download-spec').count()) || !(await picker.getByTestId('view-config-drawer').count())) fail(tag + ' /settings website update is missing family-config.json download or view')
+    }
+    console.log('  ' + tag + ' /settings update ' + id + ': "' + label + '"')
+  }
+  if (await picker.getByTestId('intent-setup-link').count()) fail(tag + ' setup link shows while updating an ongoing story')
+  await picker.getByTestId('intent-start-new').click()
+  await page.waitForTimeout(150)
+  const link = picker.getByTestId('intent-setup-link')
+  if (!(await link.count())) fail(tag + ' Start a new story does not show the quiet Setup link')
+  else {
+    const href = await link.locator('a').getAttribute('href')
+    if (href !== '/setup') fail(tag + ' Setup link points to ' + href)
+  }
+  await checkPicker(page, '/settings start new', tag)
+  for (const id of ['chat', 'preview', 'website']) {
+    await picker.getByTestId('door-option-' + id).click()
+    await page.waitForTimeout(120)
+    const text = (await picker.getByTestId('peek-prompt-text').textContent()) || ''
+    if (text.includes('do not restart at Chapter 1') || text.includes('Update family-config.json in our existing')) fail(tag + ' /settings start new ' + id + ' still shows an update prompt')
+  }
+  await picker.getByTestId('intent-update').click()
+  await picker.getByTestId('door-option-chat').click()
+}
+
 const browser = await chromium.launch(process.env.QA_CHROME_PATH ? { executablePath: process.env.QA_CHROME_PATH } : {})
 for (const vp of viewports) {
   const tag = vp.width + 'x' + vp.height
@@ -142,6 +192,7 @@ for (const vp of viewports) {
   const nextText = await page.getByTestId('what-happens-next').innerText()
   if (/starter kit/i.test(nextText)) fail(tag + ' What happens next still mentions the starter kit')
 
+  if (await page.getByTestId('intent-switch').count()) fail(tag + ' /setup should not show the update or new story switch')
   await checkPicker(page, '/setup', tag)
   let overflow = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth)
   if (overflow > 0) fail(tag + ' /setup horizontal overflow ' + overflow)
@@ -162,11 +213,14 @@ for (const vp of viewports) {
   for (const needle of ['60-second chapter preview', '60-SECOND CHAPTER PREVIEW', '图书馆的灯笼节', '小羊', 'A peek before']) {
     if (settingsText.toLowerCase().includes(needle.toLowerCase())) fail(tag + ' /settings still shows "' + needle + '"')
   }
+  if (/A fresh story for|Start a fresh story|Story version/.test(settingsText)) fail(tag + ' /settings still shows the fresh story or story version clutter')
+  const continuity = (await page.getByTestId('continuity-note').innerText().catch(() => '')).trim()
+  if (continuity !== 'Reading helpers update right away. Story changes shape the next chapter onward, leaving past chapters as written.') fail(tag + ' continuity note was "' + continuity + '"')
   if (!(await page.getByTestId('settings-launch-kit').getByTestId('story-setup-picker').count())) fail(tag + ' /settings launch kit is missing the shared picker')
   if (!(await page.getByTestId('reader-settings').count())) fail(tag + ' /settings family settings are missing')
   const setupLabel = await page.evaluate(() => document.body.innerText)
   console.log(tag + ' /settings preview card count: ' + previewCards + ', launch kit picker present')
-  await checkPicker(page, '/settings', tag)
+  await checkIntentSplit(page, tag)
   overflow = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth)
   if (overflow > 0) fail(tag + ' /settings horizontal overflow ' + overflow)
 

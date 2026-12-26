@@ -208,7 +208,7 @@ check('helper copy has no em dash and explains the blank option', !TARGET_LANGUA
 const settings = readFileSync('src/pages/SettingsPage.tsx', 'utf8')
 check('delete tap 1 only opens the warning', settings.includes("onClick={() => setDeleteStage('confirm')} data-testid=\"delete-tap-1\""))
 check('delete tap 2 guarded by confirm stage', settings.includes("if (deleteStage !== 'confirm') return"))
-check('settings links for sibling and fresh version', settings.includes('/setup?mode=sibling') && settings.includes('mode=fresh-version'))
+check('settings keeps the sibling link and drops the fresh story reset from the child panel', settings.includes('/setup?mode=sibling') && !settings.includes('mode=fresh-version') && !settings.includes('A fresh story for') && settings.includes('Reading helpers update right away. Story changes shape the next chapter onward, leaving past chapters as written.'))
 check('no dangerouslySetInnerHTML in parent pages', !/dangerouslySetInnerHTML|innerHTML/.test(settings + readFileSync('src/pages/SetupPage.tsx', 'utf8')))
 check('parent pages make no network calls apart from the setup waitlist, the read-only region hint, and the Parent PIN change', (() => { const all = settings + readFileSync('src/pages/SetupPage.tsx', 'utf8') + readFileSync('src/lib/familyWorkspace.ts', 'utf8') + readFileSync('src/lib/chapterPreview.ts', 'utf8'); return (all.match(/fetch\(/g) || []).length === (all.match(/fetch\('\/api\/(?:waitlist|region|change-pin)'/g) || []).length && !/XMLHttpRequest|sendBeacon/.test(all) })())
 

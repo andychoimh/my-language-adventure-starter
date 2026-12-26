@@ -39,6 +39,7 @@ import { getFamilyConfig } from '../lib/familyConfig'
 import { changeParentPin, cleanLivePinInput, isLivePin, pinChangeMessage } from '../lib/parentPin'
 import { StoryEdgeFields, ageChangePatch } from '../components/StoryEdgeFields'
 import { StorySetupPicker } from '../components/StorySetupPicker'
+import { buildChatUpdatePrompt, buildPreviewUpdatePrompt, buildWebsiteUpdatePrompt } from '../lib/storyUpdatePrompts'
 import { ChoiceRhythmSetting } from '../components/TomorrowChoiceGate'
 import { chaptersByProfile } from '../data/chapters'
 import '../setup.css'
@@ -253,7 +254,7 @@ export function SettingsPage() {
                   data-testid={'reader-tab-' + r.choices.nickname}
                 >
                   <span className="qs-pill-main">{r.choices.nickname || 'Your reader'}</span>
-                  <span className="qs-pill-sub">{AGE_TIERS.find((t) => t.id === r.choices.ageTier)?.label ?? ''} · Story version {r.storyVersion}</span>
+                  <span className="qs-pill-sub">{AGE_TIERS.find((t) => t.id === r.choices.ageTier)?.label ?? ''}</span>
                 </button>
               ))}
             </div>
@@ -264,6 +265,7 @@ export function SettingsPage() {
           <div className="st-reader-banner" data-testid="active-reader-banner">
             <span className="st-reader-banner-kicker">Just for this child</span>
             <h3 className="st-reader-banner-title">Editing {readerName}'s settings</h3>
+            <p className="st-reader-banner-note" data-testid="continuity-note">Reading helpers update right away. Story changes shape the next chapter onward, leaving past chapters as written.</p>
           </div>
 
 
@@ -440,14 +442,6 @@ export function SettingsPage() {
               <input type="text" value={c.faithPhilosophyNote} maxLength={160} onChange={(e) => edit({ faithPhilosophyNote: e.target.value })} data-testid="settings-faith" />
             </label>
           </section>
-
-          <div className="st-sub st-reader-actions" data-testid="spin-up">
-            <h4 className="st-sub-title">A fresh story for {readerName}</h4>
-            <p className="qs-helper">Start a new story version for {readerName} without losing anything you have set. To add a brother or sister, use "+ Add another child" above.</p>
-            <div className="qs-preview-actions">
-              <Link to={'/setup?mode=fresh-version&reader=' + encodeURIComponent(reader.id)} className="qs-btn qs-btn-ghost" data-testid="fresh-version-link">Start a fresh story version</Link>
-            </div>
-          </div>
           </div>
 
           <div className="st-section-head st-section-break" id="family">
@@ -502,7 +496,7 @@ export function SettingsPage() {
           <p className="st-section-lede">Change any reader or family setting above, and these prompts update automatically.</p>
           <section className="qs-card qs-launch-card" aria-labelledby="qs-launch-title" data-testid="settings-launch-kit">
             <h2 id="qs-launch-title">Hand your story to your AI helper</h2>
-            <p>Changed a preference or added a reader? Pick how you would like to read, then copy that prompt again. Your AI helper picks up the latest version of your choices. You can peek inside the prompt before you paste it.</p>
+            <p>Changed a preference or added a reader? Choose whether to update the story you are reading now or start a new one, pick how you would like to read, then copy that prompt. You can peek inside it before you paste it.</p>
             <StorySetupPicker
               chatPrompt={buildChatOnlyStoryPrompt(spec)}
               previewPrompt={buildLocalInteractiveStorybookPrompt(spec)}
@@ -510,6 +504,11 @@ export function SettingsPage() {
               configJson={configJson}
               configFilename={familyConfigFilename(spec)}
               templateRepo={TEMPLATE_REPO}
+              allowUpdateMode
+              defaultIntent="update-ongoing"
+              updateChatPrompt={buildChatUpdatePrompt(spec)}
+              updatePreviewPrompt={buildPreviewUpdatePrompt(spec)}
+              updateWebsitePrompt={buildWebsiteUpdatePrompt(spec)}
             />
           </section>
 

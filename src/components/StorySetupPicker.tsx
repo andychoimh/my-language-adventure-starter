@@ -1,10 +1,12 @@
 import { useId, useState, type KeyboardEvent } from 'react'
+import { Link } from 'react-router-dom'
 
 // One shared "How would you like to read?" picker, used on /setup, in the /settings Launch Kit,
 // and ready for any future page that shows setup instructions. Keeping it in one place means
 // the three ways to read, the Copy button, and the Peek drawer can never drift apart.
 
 export type DoorMode = 'chat' | 'preview' | 'website'
+export type StoryIntent = 'start-new' | 'update-ongoing'
 
 export const DOOR_OPTIONS: { id: DoorMode; title: string; sub: string; desc: string; button: string }[] = [
   {
@@ -39,15 +41,42 @@ type Props = {
   configJson: string
   configFilename: string
   templateRepo: string
+  /** Settings shows the Update ongoing story vs Start a new story switch. Setup leaves it off. */
+  allowUpdateMode?: boolean
+  defaultIntent?: StoryIntent
+  updateChatPrompt?: string
+  updatePreviewPrompt?: string
+  updateWebsitePrompt?: string
 }
 
-export function StorySetupPicker({ chatPrompt, previewPrompt, websitePrompt, configJson, configFilename, templateRepo }: Props) {
+const UPDATE_BUTTON: Record<DoorMode, string> = {
+  chat: 'Copy chat update prompt',
+  preview: 'Copy preview update prompt',
+  website: 'Copy website update prompt',
+}
+
+const UPDATE_DESC: Record<DoorMode, string> = {
+  chat: 'Paste this into the chat where you have been reading, in ChatGPT, Claude, Gemini, or Grok. Your AI keeps the story going from the last chapter you read and applies your changes from the next chapter onward.',
+  preview: 'Paste this into the Claude or ChatGPT thread that built your clickable storybook, or use it with your saved storybook.html. Your storybook keeps every chapter already written and updates from the next chapter onward.',
+  website: 'Paste this into Claude Code, Codex, Cursor, or Grok Bot. It updates family-config.json in your existing family website, keeps every published chapter, and uses your changes from the next chapter onward.',
+}
+
+export function StorySetupPicker({ chatPrompt, previewPrompt, websitePrompt, configJson, configFilename, templateRepo, allowUpdateMode = false, defaultIntent = 'start-new', updateChatPrompt = '', updatePreviewPrompt = '', updateWebsitePrompt = '' }: Props) {
   const [mode, setMode] = useState<DoorMode>('chat')
+  const [intent, setIntent] = useState<StoryIntent>(allowUpdateMode ? defaultIntent : 'start-new')
+  const updating = allowUpdateMode && intent === 'update-ongoing'
   const [copied, setCopied] = useState(false)
   const [jsonCopied, setJsonCopied] = useState(false)
   const titleId = useId()
 
-  const promptFor = (m: DoorMode) => (m === 'chat' ? chatPrompt : m === 'preview' ? previewPrompt : websitePrompt)
+  const promptFor = (m: DoorMode) => {
+    if (updating) return m === 'chat' ? updateChatPrompt : m === 'preview' ? updatePreviewPrompt : updateWebsitePrompt
+    return m === 'chat' ? chatPrompt : m === 'preview' ? previewPrompt : websitePrompt
+  }
+  const chooseIntent = (next: StoryIntent) => {
+    setIntent(next)
+    setCopied(false)
+  }
   const selected = DOOR_OPTIONS.find((opt) => opt.id === mode) ?? DOOR_OPTIONS[0]
 
   const choose = (next: DoorMode) => {
@@ -108,6 +137,26 @@ export function StorySetupPicker({ chatPrompt, previewPrompt, websitePrompt, con
 
   return (
     <div className="qs-lane ssp" data-testid="story-setup-picker">
+      {allowUpdateMode ? (
+        <div className="ssp-intent" data-testid="intent-switch-block">
+          <h4 id={titleId + '-intent'}>What would you like to do?</h4>
+          <div className="qs-mode-toggle ssp-intent-toggle" role="radiogroup" aria-labelledby={titleId + '-intent'} data-testid="intent-switch">
+            <button type="button" role="radio" aria-checked={intent === 'update-ongoing'} className={'qs-mode-opt' + (intent === 'update-ongoing' ? ' is-active' : '')} onClick={() => chooseIntent('update-ongoing')} data-testid="intent-update">
+              <span className="qs-mode-title">Update ongoing story</span>
+              <span className="qs-mode-sub">Keep current chapters · Apply changes from the next chapter</span>
+            </button>
+            <button type="button" role="radio" aria-checked={intent === 'start-new'} className={'qs-mode-opt' + (intent === 'start-new' ? ' is-active' : '')} onClick={() => chooseIntent('start-new')} data-testid="intent-start-new">
+              <span className="qs-mode-title">Start a new story</span>
+              <span className="qs-mode-sub">Begin a brand-new book from Chapter 1</span>
+            </button>
+          </div>
+          {intent === 'start-new' ? (
+            <p className="ssp-setup-link" data-testid="intent-setup-link">
+              Want the full step-by-step wizard for a new book? <Link to="/setup">Open Setup.</Link>
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       <h4 id={titleId}>How would you like to read?</h4>
       <div className="qs-mode-toggle qs-door-picker" role="radiogroup" aria-labelledby={titleId} data-testid="door-picker">
         {DOOR_OPTIONS.map((opt) => (
@@ -127,18 +176,22 @@ export function StorySetupPicker({ chatPrompt, previewPrompt, websitePrompt, con
           </button>
         ))}
       </div>
-      <p className="qs-mode-desc" data-testid="door-mode-desc" aria-live="polite">{selected.desc}</p>
+      <p className="qs-mode-desc" data-testid="door-mode-desc" aria-live="polite">{updating ? UPDATE_DESC[mode] : selected.desc}</p>
       {mode === 'website' ? (
         <p className="qs-mode-note" data-testid="website-helper-note">{WEBSITE_HELPER_NOTE}</p>
       ) : null}
       <button type="button" className="qs-btn qs-btn-primary qs-btn-copy-prompt" onClick={copyPrompt} data-testid="copy-kickoff-prompt">
-        {copied ? 'Copied!' : selected.button}
+        {copied ? 'Copied!' : updating ? UPDATE_BUTTON[mode] : selected.button}
       </button>
 
       <details className="qs-drawer ssp-peek" data-testid="peek-prompt-drawer">
         <summary>Peek inside this prompt</summary>
-        <p className="ssp-peek-note" data-testid="peek-prompt-label">This is the {selected.title} prompt, exactly as the Copy button copies it.</p>
-        <pre className="qs-json" data-testid="peek-prompt-text" data-mode={mode}>{promptFor(mode)}</pre>
+        <p className="ssp-peek-note" data-testid="peek-prompt-label">
+          {updating
+            ? 'This is the ' + selected.title + ' update prompt, ready to paste into your existing ' + (mode === 'website' ? 'family website project' : mode === 'preview' ? 'storybook thread' : 'chat') + '.'
+            : 'This is the ' + selected.title + ' prompt for a brand-new story, exactly as the Copy button copies it.'}
+        </p>
+        <pre className="qs-json" data-testid="peek-prompt-text" data-mode={mode} data-intent={updating ? 'update-ongoing' : 'start-new'}>{promptFor(mode)}</pre>
       </details>
 
       {mode === 'website' ? (

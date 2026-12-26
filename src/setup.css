@@ -1012,3 +1012,11 @@
   .st-section-break { margin-top: 34px; }
   .st-add-child { width: 100%; justify-content: center; }
 }
+
+.st-reader-banner-note { margin: 6px 0 0; font-size: 0.92rem; line-height: 1.45; color: #f6e2b0; }
+.ssp-intent { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px dashed #d8b46a; }
+.ssp-intent h4 { margin: 0 0 6px; }
+.ssp-intent-toggle { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ssp-setup-link { margin: 8px 0 0; font-size: 0.9rem; color: #6f5b3a; }
+.ssp-setup-link a { color: #7d341c; font-weight: 700; }
+@media (max-width: 640px) { .ssp-intent-toggle { grid-template-columns: 1fr; } }
