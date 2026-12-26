@@ -126,7 +126,7 @@ check('setup and settings move the dial with age', setup.includes('ageChangePatc
 check('safety floor line present', fields.includes('SAFETY_FLOOR_LINE'))
 check('skip chips and free text present', fields.includes('SKIP_CHIPS.map') && fields.includes('Anything else to leave out?'))
 check('launch kit primary copy button with Copied! feedback', setup.includes('data-testid="copy-kickoff-prompt"') && setup.includes("'Copied!'"))
-check('launch kit download and checklist', setup.includes('Download family-config.json') && setup.includes('data-testid="spinup-checklist"') && setup.includes('Claude Code, Cowork, Cursor, Codex, or Grok Bot'))
+check('launch kit download and checklist', setup.includes('Download family-config.json') && setup.includes('data-testid="spinup-checklist"') && setup.includes('hosted free'))
 check('launch kit keeps settings and preview links', setup.includes('data-testid="open-settings-link"') && setup.includes('data-testid="open-preview-link"'))
 check('launch kit drawers for prompt and json', setup.includes('data-testid="kickoff-prompt-drawer"') && setup.includes('data-testid="build-spec-drawer"'))
 check('settings has copy kickoff prompt', settings.includes('data-testid="settings-copy-kickoff-prompt"'))

@@ -573,8 +573,12 @@
 .qs-spinup li { display: flex; gap: 12px; align-items: flex-start; line-height: 1.45; }
 .qs-spinup-num {
   flex: 0 0 auto;
+  flex-shrink: 0;
   width: 26px;
   height: 26px;
+  min-width: 26px;
+  min-height: 26px;
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
   background: #c9a24d;
   color: #fffdf6;
@@ -694,8 +698,25 @@
   line-height: 1.55;
   text-wrap: pretty;
 }
+/* Door I: one picker with three ways to read, named by what the parent gets. */
+.qs-door-picker {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.qs-door-picker .qs-mode-opt {
+  align-items: flex-start;
+  min-height: 56px;
+}
+@media (max-width: 640px) {
+  .qs-door-picker {
+    grid-template-columns: 1fr;
+  }
+  .qs-door-picker .qs-mode-opt {
+    min-height: 48px;
+    padding: 10px 14px;
+  }
+}
 @media (max-width: 420px) {
-  .qs-mode-toggle {
+  .qs-mode-toggle:not(.qs-door-picker) {
     grid-template-columns: 1fr;
   }
 }
@@ -796,7 +817,11 @@
   font-size: 0.98rem;
 }
 .qs-next-num {
-  width: 30px; height: 30px; border-radius: 50%;
+  flex: 0 0 30px;
+  flex-shrink: 0;
+  width: 30px; height: 30px; min-width: 30px; min-height: 30px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   border: 1.5px solid #9d4324; color: #9d4324;
   font-family: "Source Serif 4", var(--font-title); font-weight: 700;
@@ -823,7 +848,10 @@
 .qs-door-head { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
 .qs-door-num {
   flex: 0 0 auto;
-  width: 50px; height: 50px; border-radius: 50%;
+  flex-shrink: 0;
+  width: 50px; height: 50px; min-width: 50px; min-height: 50px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   background: #c85a32; color: #fffaf0;
   font-family: "Source Serif 4", var(--font-title);

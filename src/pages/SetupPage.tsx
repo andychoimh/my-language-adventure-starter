@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { IS_SHOWCASE } from '../lib/siteMode'
 import {
@@ -74,6 +74,33 @@ function Toggle({ on, onChange, title, hint, testId }: { on: boolean; onChange: 
   )
 }
 
+
+type DoorMode = 'chat' | 'preview' | 'website'
+
+const DOOR_OPTIONS: { id: DoorMode; title: string; sub: string; desc: string; button: string }[] = [
+  {
+    id: 'chat',
+    title: 'Chat story',
+    sub: 'Fastest · Read in chat',
+    desc: 'Paste this into a normal chat in ChatGPT, Claude, Gemini, or Grok. Your AI reads the story with you one illustrated page at a time, and you just type next or 1 / 2. No clickable book needed.',
+    button: 'Copy chat story prompt',
+  },
+  {
+    id: 'preview',
+    title: 'Clickable preview',
+    sub: 'Interactive · No website needed',
+    desc: 'Opens a clickable storybook with tap-to-read word cards, read-aloud audio, and illustrations right inside Claude or ChatGPT (or saved as one file on your computer). When your child picks a path, ask your AI to add Chapter 2.',
+    button: 'Copy clickable preview prompt',
+  },
+  {
+    id: 'website',
+    title: 'Family website',
+    sub: 'Permanent link · Free hosting',
+    desc: 'Builds your own private family link that your kids can open anytime on any phone, iPad, or computer, hosted free.',
+    button: 'Copy family website prompt',
+  },
+]
+
 export function SetupPage() {
   const restoredDraft = useRef(readSetupDraft())
   const [step, setStep] = useState(() => restoredDraft.current?.step ?? 1)
@@ -94,7 +121,9 @@ export function SetupPage() {
   const [builtReaderId, setBuiltReaderId] = useState<string | null>(null)
   const [buildNudge, setBuildNudge] = useState('')
   const [specCopied, setSpecCopied] = useState(false)
-  const [appMode, setAppMode] = useState<'local' | 'hosted'>('local')
+  // Door I offers three ways to read, named by what the parent gets. Chat story is the default:
+  // it is the fastest and works in any normal chat in ChatGPT, Claude, Gemini, or Grok.
+  const [doorMode, setDoorMode] = useState<DoorMode>('chat')
   const [promptCopied, setPromptCopied] = useState(false)
   const [localDrawerCopied, setLocalDrawerCopied] = useState(false)
   const [hostedDrawerCopied, setHostedDrawerCopied] = useState(false)
@@ -225,13 +254,28 @@ export function SetupPage() {
       setSpecCopied(false)
     }
   }
-  const switchAppMode = (nextMode: 'local' | 'hosted') => {
-    setAppMode(nextMode)
+  const switchDoorMode = (nextMode: DoorMode) => {
+    setDoorMode(nextMode)
     setPromptCopied(false)
+  }
+  const onDoorKey = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const order: DoorMode[] = ['chat', 'preview', 'website']
+    const i = order.indexOf(doorMode)
+    let nextIndex = -1
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (i + 1) % order.length
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (i + order.length - 1) % order.length
+    if (event.key === 'Home') nextIndex = 0
+    if (event.key === 'End') nextIndex = order.length - 1
+    if (nextIndex < 0) return
+    event.preventDefault()
+    switchDoorMode(order[nextIndex])
+    const group = event.currentTarget.parentElement
+    const buttons = group ? group.querySelectorAll<HTMLButtonElement>('[role="radio"]') : null
+    buttons?.[nextIndex]?.focus()
   }
 
   const copyAppPrompt = async () => {
-    const text = appMode === 'local' ? localAppPrompt : kickoffPrompt
+    const text = doorMode === 'chat' ? chatOnlyPrompt : doorMode === 'preview' ? localAppPrompt : kickoffPrompt
     try {
       await navigator.clipboard.writeText(text)
       setPromptCopied(true)
@@ -680,46 +724,31 @@ export function SetupPage() {
                       <h3 id="qs-path-ai-title">I already use Claude, ChatGPT, Gemini, or similar</h3>
                     </div>
                     <p className="qs-door-lead">Copy a prompt below and paste it into your AI app. Everything your story needs is already inside.</p>
-                    <div className="qs-lane" data-testid="lane-agent">
-                      <h4>Build an interactive storybook</h4>
-                      <div className="qs-mode-toggle" role="radiogroup" aria-label="Choose where your interactive storybook opens" data-testid="app-mode-toggle">
-                        <button
-                          type="button"
-                          role="radio"
-                          aria-checked={appMode === 'local'}
-                          className={'qs-mode-opt' + (appMode === 'local' ? ' is-active' : '')}
-                          onClick={() => switchAppMode('local')}
-                          data-testid="app-mode-local"
-                        >
-                          <span className="qs-mode-title">Inside your AI app</span>
-                          <span className="qs-mode-sub">No website needed</span>
-                        </button>
-                        <button
-                          type="button"
-                          role="radio"
-                          aria-checked={appMode === 'hosted'}
-                          className={'qs-mode-opt' + (appMode === 'hosted' ? ' is-active' : '')}
-                          onClick={() => switchAppMode('hosted')}
-                          data-testid="app-mode-hosted"
-                        >
-                          <span className="qs-mode-title">Permanent family link</span>
-                          <span className="qs-mode-sub">Free hosting</span>
-                        </button>
+                    <div className="qs-lane" data-testid="lane-door-picker">
+                      <h4 id="qs-door-pick-title">How would you like to read?</h4>
+                      <div className="qs-mode-toggle qs-door-picker" role="radiogroup" aria-labelledby="qs-door-pick-title" data-testid="door-picker">
+                        {DOOR_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={doorMode === opt.id}
+                            tabIndex={doorMode === opt.id ? 0 : -1}
+                            className={'qs-mode-opt' + (doorMode === opt.id ? ' is-active' : '')}
+                            onClick={() => switchDoorMode(opt.id)}
+                            onKeyDown={onDoorKey}
+                            data-testid={'door-option-' + opt.id}
+                          >
+                            <span className="qs-mode-title">{opt.title}</span>
+                            <span className="qs-mode-sub">{opt.sub}</span>
+                          </button>
+                        ))}
                       </div>
-                      <p className="qs-mode-desc" data-testid="app-mode-desc">
-                        {appMode === 'local'
-                          ? 'Opens an interactive storybook with tap-to-read word cards, read-aloud audio, and illustrations right inside Claude or ChatGPT (or as a single file on your computer). No website setup needed. When your child picks a path, just ask your AI to add Chapter 2.'
-                          : 'Creates a permanent private family link your child can open on any phone or tablet, with their reading progress saved across devices. Best pasted into Claude Code, Cowork, Cursor, Codex, or Grok Bot.'}
+                      <p className="qs-mode-desc" data-testid="door-mode-desc" aria-live="polite">
+                        {DOOR_OPTIONS.find((opt) => opt.id === doorMode)?.desc}
                       </p>
                       <button type="button" className="qs-btn qs-btn-primary qs-btn-copy-prompt" onClick={copyAppPrompt} data-testid="copy-kickoff-prompt">
-                        {promptCopied ? 'Copied!' : appMode === 'local' ? 'Copy prompt for your AI app' : 'Copy prompt for a family website'}
-                      </button>
-                    </div>
-                    <div className="qs-lane" data-testid="lane-chat">
-                      <h4>Read right inside your AI chat</h4>
-                      <p>Paste this into a normal chat in Claude, ChatGPT, Gemini, or Grok. Your AI will read the story with you one illustrated page at a time right inside the chat.</p>
-                      <button type="button" className="qs-btn qs-btn-primary qs-btn-copy-prompt" onClick={copyChatPrompt} data-testid="copy-chat-only-prompt">
-                        {chatCopied ? 'Copied!' : 'Copy prompt for AI chat'}
+                        {promptCopied ? 'Copied!' : DOOR_OPTIONS.find((opt) => opt.id === doorMode)?.button}
                       </button>
                     </div>
                   </article>
