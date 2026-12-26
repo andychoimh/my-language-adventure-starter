@@ -108,9 +108,28 @@ const updateExpected = {
 
 async function checkIntentSplit(page, tag) {
   const picker = page.getByTestId('story-setup-picker')
-  if ((await picker.getByTestId('intent-switch').count()) !== 1) { fail(tag + ' /settings launch kit is missing the update or new story switch'); return }
-  const def = await picker.getByTestId('intent-update').getAttribute('aria-checked')
-  if (def !== 'true') fail(tag + ' /settings launch kit does not default to Update ongoing story')
+  const body = await page.locator('body').innerText()
+  if (await page.getByTestId('intent-switch').count()) fail(tag + ' /settings still shows the intent switch')
+  if (body.includes('What would you like to do?')) fail(tag + ' /settings still says "What would you like to do?"')
+  if (body.includes('Start a new story')) fail(tag + ' /settings still offers "Start a new story"')
+  const kicker = (await page.locator('#apply-updates .st-section-kicker').innerText()).trim()
+  if (kicker !== '3 · Apply your updates') fail(tag + ' section 3 kicker was "' + kicker + '"')
+  const jump = page.locator('.st-jump a[href="#apply-updates"]')
+  if (!(await jump.count()) || (await jump.innerText()).trim() !== '3 · Apply your updates') fail(tag + ' jump pill for Apply your updates is missing')
+  const heading = (await page.locator('#apply-updates + h2').innerText()).trim()
+  if (heading !== 'Copy your update prompt') fail(tag + ' section 3 heading was "' + heading + '"')
+  const lede = (await page.locator('#apply-updates + h2 + p').innerText()).trim()
+  if (!lede.startsWith('Every change you made to your readers or family settings above is already baked in.')) fail(tag + ' section 3 lede was "' + lede + '"')
+  const setupLink = page.getByTestId('apply-setup-link')
+  if (!(await setupLink.count())) fail(tag + ' quiet Open Setup link is missing below the picker')
+  else {
+    const t = (await setupLink.innerText()).replace(/\s+/g, ' ').trim()
+    if (t !== 'Starting a brand-new book from Chapter 1? Open Setup.') fail(tag + ' setup link text was "' + t + '"')
+    if ((await setupLink.locator('a').getAttribute('href')) !== '/setup') fail(tag + ' Open Setup does not link to /setup')
+    const linkTop = await setupLink.evaluate((el) => el.getBoundingClientRect().top)
+    const pickerBottom = await picker.evaluate((el) => el.getBoundingClientRect().bottom)
+    if (!(linkTop >= pickerBottom - 1)) fail(tag + ' Open Setup link is not below the picker')
+  }
   const peek = picker.getByTestId('peek-prompt-drawer')
   if (!(await peek.evaluate((el) => el.open))) await peek.locator('summary').click()
   for (const id of ['chat', 'preview', 'website']) {
@@ -119,34 +138,41 @@ async function checkIntentSplit(page, tag) {
     const label = (await picker.getByTestId('copy-kickoff-prompt').innerText()).trim()
     const text = (await picker.getByTestId('peek-prompt-text').textContent()) || ''
     const intent = await picker.getByTestId('peek-prompt-text').getAttribute('data-intent')
-    const note = (await picker.getByTestId('peek-prompt-label').innerText()).trim()
     if (label !== updateExpected[id].button) fail(tag + ' /settings update ' + id + ' button label was "' + label + '"')
     if (!text.includes(updateExpected[id].marker)) fail(tag + ' /settings update ' + id + ' peek is not the update prompt')
     if (intent !== 'update-ongoing') fail(tag + ' /settings update ' + id + ' peek intent was ' + intent)
-    if (!/update prompt/.test(note)) fail(tag + ' /settings update ' + id + ' peek note was "' + note + '"')
     if (id === 'website') {
       if (!(await picker.getByTestId('download-spec').count()) || !(await picker.getByTestId('view-config-drawer').count())) fail(tag + ' /settings website update is missing family-config.json download or view')
     }
     console.log('  ' + tag + ' /settings update ' + id + ': "' + label + '"')
   }
-  if (await picker.getByTestId('intent-setup-link').count()) fail(tag + ' setup link shows while updating an ongoing story')
-  await picker.getByTestId('intent-start-new').click()
-  await page.waitForTimeout(150)
-  const link = picker.getByTestId('intent-setup-link')
-  if (!(await link.count())) fail(tag + ' Start a new story does not show the quiet Setup link')
-  else {
-    const href = await link.locator('a').getAttribute('href')
-    if (href !== '/setup') fail(tag + ' Setup link points to ' + href)
-  }
-  await checkPicker(page, '/settings start new', tag)
-  for (const id of ['chat', 'preview', 'website']) {
-    await picker.getByTestId('door-option-' + id).click()
-    await page.waitForTimeout(120)
-    const text = (await picker.getByTestId('peek-prompt-text').textContent()) || ''
-    if (text.includes('do not restart at Chapter 1') || text.includes('Update family-config.json in our existing')) fail(tag + ' /settings start new ' + id + ' still shows an update prompt')
-  }
-  await picker.getByTestId('intent-update').click()
   await picker.getByTestId('door-option-chat').click()
+
+  // Bridge buttons jump to Apply your updates.
+  const readerBridge = page.getByTestId('bridge-reader-link')
+  const familyBridge = page.getByTestId('bridge-family-link')
+  if (!(await readerBridge.count())) fail(tag + ' section 1 bridge button is missing')
+  else {
+    const t = (await readerBridge.innerText()).trim()
+    if (!/^Done adjusting .+\? Go to Apply your updates$/.test(t)) fail(tag + ' section 1 bridge text was "' + t + '"')
+    const panelBottom = await page.getByTestId('active-reader-panel').evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY)
+    const top = await readerBridge.evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
+    if (!(top >= panelBottom - 80 && top <= panelBottom + 4)) fail(tag + ' section 1 bridge is not at the bottom of the child panel')
+  }
+  if (!(await familyBridge.count())) fail(tag + ' section 2 bridge button is missing')
+  else if ((await familyBridge.innerText()).trim() !== 'Done with family settings? Go to Apply your updates') fail(tag + ' section 2 bridge text was wrong')
+  for (const [name, btn] of [['section 1', readerBridge], ['section 2', familyBridge]]) {
+    if (!(await btn.count())) continue
+    if ((await btn.getAttribute('href')) !== '#apply-updates') fail(tag + ' ' + name + ' bridge does not point to #apply-updates')
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await btn.click()
+    await page.waitForTimeout(900)
+    const targetTop = await page.locator('#apply-updates').evaluate((el) => el.getBoundingClientRect().top)
+    if (Math.abs(targetTop) > 120) fail(tag + ' ' + name + ' bridge landed with Apply your updates at ' + Math.round(targetTop))
+    if (!page.url().includes('#apply-updates')) fail(tag + ' ' + name + ' bridge did not set #apply-updates')
+    console.log('  ' + tag + ' ' + name + ' bridge jumped to Apply your updates (top ' + Math.round(targetTop) + ')')
+  }
+  await page.evaluate(() => { history.replaceState(null, '', location.pathname); window.scrollTo(0, 0) })
 }
 
 const browser = await chromium.launch(process.env.QA_CHROME_PATH ? { executablePath: process.env.QA_CHROME_PATH } : {})
@@ -226,7 +252,7 @@ for (const vp of viewports) {
 
   // Redesigned settings: four scoped sections, in order.
   const scopes = await page.$$eval('[data-testid^="scope-"]', (els) => els.map((el) => el.getAttribute('data-testid') + '=' + (el.textContent || '').trim()))
-  if (scopes.join('|') !== 'scope-readers=One child|scope-family=Whole family|scope-launch=Launch Kit|scope-account=Whole account') fail(tag + ' settings scopes were ' + scopes.join('|'))
+  if (scopes.join('|') !== 'scope-readers=One child|scope-family=Whole family|scope-launch=All settings|scope-account=Whole account') fail(tag + ' settings scopes were ' + scopes.join('|'))
   const order = await page.evaluate(() => ['active-reader-panel', 'email-settings', 'settings-launch-kit', 'delete-section'].map((id) => {
     const el = document.querySelector('[data-testid="' + id + '"]')
     return el ? el.getBoundingClientRect().top + window.scrollY : -1

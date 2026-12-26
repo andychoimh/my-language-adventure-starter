@@ -231,7 +231,7 @@ export function SettingsPage() {
           <nav className="st-jump" aria-label="Settings sections" data-testid="settings-jump">
             <a href="#readers">1 · Your readers</a>
             <a href="#family">2 · Family &amp; parent</a>
-            <a href="#launch-kit">3 · Launch Kit</a>
+            <a href="#apply-updates">3 · Apply your updates</a>
             <a href="#clear-device">4 · Clearing the shelf</a>
           </nav>
 
@@ -442,6 +442,9 @@ export function SettingsPage() {
               <input type="text" value={c.faithPhilosophyNote} maxLength={160} onChange={(e) => edit({ faithPhilosophyNote: e.target.value })} data-testid="settings-faith" />
             </label>
           </section>
+            <div className="st-bridge" data-testid="bridge-reader">
+              <a className="st-bridge-btn" href="#apply-updates" data-testid="bridge-reader-link">Done adjusting {readerName}? Go to Apply your updates</a>
+            </div>
           </div>
 
           <div className="st-section-head st-section-break" id="family">
@@ -486,17 +489,19 @@ export function SettingsPage() {
             </div>
             )}
           </section>
-
-
-          <div className="st-section-head st-section-break" id="launch-kit">
-            <p className="st-section-kicker">3 · Your Launch Kit</p>
-            <span className="st-scope st-scope-launch" data-testid="scope-launch">Launch Kit</span>
+          <div className="st-bridge" data-testid="bridge-family">
+            <a className="st-bridge-btn" href="#apply-updates" data-testid="bridge-family-link">Done with family settings? Go to Apply your updates</a>
           </div>
-          <h2 className="st-section-title">Get your story</h2>
-          <p className="st-section-lede">Change any reader or family setting above, and these prompts update automatically.</p>
+
+          <div className="st-section-head st-section-break" id="apply-updates">
+            <p className="st-section-kicker">3 · Apply your updates</p>
+            <span className="st-scope st-scope-launch" data-testid="scope-launch">All settings</span>
+          </div>
+          <h2 className="st-section-title">Copy your update prompt</h2>
+          <p className="st-section-lede">Every change you made to your readers or family settings above is already baked in. Pick how you read and paste this into your existing AI chat or helper.</p>
           <section className="qs-card qs-launch-card" aria-labelledby="qs-launch-title" data-testid="settings-launch-kit">
-            <h2 id="qs-launch-title">Hand your story to your AI helper</h2>
-            <p>Changed a preference or added a reader? Choose whether to update the story you are reading now or start a new one, pick how you would like to read, then copy that prompt. You can peek inside it before you paste it.</p>
+            <h2 id="qs-launch-title">Keep the story going with your updates</h2>
+            <p>Pick how you would like to read, then copy the update prompt and paste it into the chat or helper you already use. You can peek inside it before you paste it.</p>
             <StorySetupPicker
               chatPrompt={buildChatOnlyStoryPrompt(spec)}
               previewPrompt={buildLocalInteractiveStorybookPrompt(spec)}
@@ -504,12 +509,14 @@ export function SettingsPage() {
               configJson={configJson}
               configFilename={familyConfigFilename(spec)}
               templateRepo={TEMPLATE_REPO}
-              allowUpdateMode
-              defaultIntent="update-ongoing"
+              intent="update-ongoing"
               updateChatPrompt={buildChatUpdatePrompt(spec)}
               updatePreviewPrompt={buildPreviewUpdatePrompt(spec)}
               updateWebsitePrompt={buildWebsiteUpdatePrompt(spec)}
             />
+            <p className="st-setup-bridge" data-testid="apply-setup-link">
+              Starting a brand-new book from Chapter 1? <Link to="/setup">Open Setup</Link>.
+            </p>
           </section>
 
           <div className="st-section-head st-section-break" id="clear-device">

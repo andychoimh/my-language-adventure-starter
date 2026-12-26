@@ -1020,3 +1020,14 @@
 .ssp-setup-link { margin: 8px 0 0; font-size: 0.9rem; color: #6f5b3a; }
 .ssp-setup-link a { color: #7d341c; font-weight: 700; }
 @media (max-width: 640px) { .ssp-intent-toggle { grid-template-columns: 1fr; } }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+#apply-updates { scroll-margin-top: 16px; }
+.st-bridge { display: flex; justify-content: flex-end; margin: 14px 0 0; }
+.st-bridge-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; border: 1.5px solid #2d4a3e; background: #fffaf0; color: #2d4a3e; font-weight: 700; text-decoration: none; line-height: 1.3; }
+.st-bridge-btn:hover { background: #f3ead6; }
+.st-bridge-btn:focus-visible { outline: 3px solid #c4622d; outline-offset: 2px; }
+.st-setup-bridge { margin: 14px 0 0; font-size: 0.92rem; color: #6f5b3a; }
+.st-setup-bridge a { color: #7d341c; font-weight: 700; }
+@media (max-width: 640px) { .st-bridge { justify-content: stretch; } .st-bridge-btn { width: 100%; justify-content: center; text-align: center; } }

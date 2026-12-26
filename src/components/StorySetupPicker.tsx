@@ -1,5 +1,4 @@
 import { useId, useState, type KeyboardEvent } from 'react'
-import { Link } from 'react-router-dom'
 
 // One shared "How would you like to read?" picker, used on /setup, in the /settings Launch Kit,
 // and ready for any future page that shows setup instructions. Keeping it in one place means
@@ -41,9 +40,8 @@ type Props = {
   configJson: string
   configFilename: string
   templateRepo: string
-  /** Settings shows the Update ongoing story vs Start a new story switch. Setup leaves it off. */
-  allowUpdateMode?: boolean
-  defaultIntent?: StoryIntent
+  /** Settings is always 'update-ongoing'. Setup leaves this off and stays 'start-new'. */
+  intent?: StoryIntent
   updateChatPrompt?: string
   updatePreviewPrompt?: string
   updateWebsitePrompt?: string
@@ -61,10 +59,9 @@ const UPDATE_DESC: Record<DoorMode, string> = {
   website: 'Paste this into Claude Code, Codex, Cursor, or Grok Bot. It updates family-config.json in your existing family website, keeps every published chapter, and uses your changes from the next chapter onward.',
 }
 
-export function StorySetupPicker({ chatPrompt, previewPrompt, websitePrompt, configJson, configFilename, templateRepo, allowUpdateMode = false, defaultIntent = 'start-new', updateChatPrompt = '', updatePreviewPrompt = '', updateWebsitePrompt = '' }: Props) {
+export function StorySetupPicker({ chatPrompt, previewPrompt, websitePrompt, configJson, configFilename, templateRepo, intent = 'start-new', updateChatPrompt = '', updatePreviewPrompt = '', updateWebsitePrompt = '' }: Props) {
   const [mode, setMode] = useState<DoorMode>('chat')
-  const [intent, setIntent] = useState<StoryIntent>(allowUpdateMode ? defaultIntent : 'start-new')
-  const updating = allowUpdateMode && intent === 'update-ongoing'
+  const updating = intent === 'update-ongoing'
   const [copied, setCopied] = useState(false)
   const [jsonCopied, setJsonCopied] = useState(false)
   const titleId = useId()
@@ -72,10 +69,6 @@ export function StorySetupPicker({ chatPrompt, previewPrompt, websitePrompt, con
   const promptFor = (m: DoorMode) => {
     if (updating) return m === 'chat' ? updateChatPrompt : m === 'preview' ? updatePreviewPrompt : updateWebsitePrompt
     return m === 'chat' ? chatPrompt : m === 'preview' ? previewPrompt : websitePrompt
-  }
-  const chooseIntent = (next: StoryIntent) => {
-    setIntent(next)
-    setCopied(false)
   }
   const selected = DOOR_OPTIONS.find((opt) => opt.id === mode) ?? DOOR_OPTIONS[0]
 
@@ -137,26 +130,6 @@ export function StorySetupPicker({ chatPrompt, previewPrompt, websitePrompt, con
 
   return (
     <div className="qs-lane ssp" data-testid="story-setup-picker">
-      {allowUpdateMode ? (
-        <div className="ssp-intent" data-testid="intent-switch-block">
-          <h4 id={titleId + '-intent'}>What would you like to do?</h4>
-          <div className="qs-mode-toggle ssp-intent-toggle" role="radiogroup" aria-labelledby={titleId + '-intent'} data-testid="intent-switch">
-            <button type="button" role="radio" aria-checked={intent === 'update-ongoing'} className={'qs-mode-opt' + (intent === 'update-ongoing' ? ' is-active' : '')} onClick={() => chooseIntent('update-ongoing')} data-testid="intent-update">
-              <span className="qs-mode-title">Update ongoing story</span>
-              <span className="qs-mode-sub">Keep current chapters · Apply changes from the next chapter</span>
-            </button>
-            <button type="button" role="radio" aria-checked={intent === 'start-new'} className={'qs-mode-opt' + (intent === 'start-new' ? ' is-active' : '')} onClick={() => chooseIntent('start-new')} data-testid="intent-start-new">
-              <span className="qs-mode-title">Start a new story</span>
-              <span className="qs-mode-sub">Begin a brand-new book from Chapter 1</span>
-            </button>
-          </div>
-          {intent === 'start-new' ? (
-            <p className="ssp-setup-link" data-testid="intent-setup-link">
-              Want the full step-by-step wizard for a new book? <Link to="/setup">Open Setup.</Link>
-            </p>
-          ) : null}
-        </div>
-      ) : null}
       <h4 id={titleId}>How would you like to read?</h4>
       <div className="qs-mode-toggle qs-door-picker" role="radiogroup" aria-labelledby={titleId} data-testid="door-picker">
         {DOOR_OPTIONS.map((opt) => (
