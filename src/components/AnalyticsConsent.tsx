@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   analyticsPageEligible,
@@ -32,6 +32,31 @@ export function AnalyticsConsent() {
     handleRoute(pathname, search)
   }, [pathname, search])
 
+  // Keep page content and scroll targets clear of the fixed banner.
+  const cardRef = useRef<HTMLElement | null>(null)
+  const eligibleNow = analyticsPageEligible(pathname)
+  const consentNow = readConsent()
+  const visibleNow = eligibleNow && (Boolean(measurementId()) || isReviewHost()) && (consentNow === null || reopened)
+  useEffect(() => {
+    const el = cardRef.current
+    const root = document.documentElement
+    if (!visibleNow || !el) {
+      root.style.removeProperty('--mla-consent-space')
+      root.classList.remove('mla-consent-open')
+      return
+    }
+    const apply = () => root.style.setProperty('--mla-consent-space', Math.ceil(el.getBoundingClientRect().height + 24) + 'px')
+    apply()
+    root.classList.add('mla-consent-open')
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(apply) : null
+    ro?.observe(el)
+    return () => {
+      ro?.disconnect()
+      root.style.removeProperty('--mla-consent-space')
+      root.classList.remove('mla-consent-open')
+    }
+  }, [visibleNow, pathname])
+
   const eligible = analyticsPageEligible(pathname)
   const consent = readConsent()
   const canAsk = Boolean(measurementId()) || isReviewHost()
@@ -45,7 +70,7 @@ export function AnalyticsConsent() {
   }
 
   return (
-    <section className="mla-consent" role="region" aria-label="Optional visit counting" data-testid="analytics-consent">
+    <section ref={cardRef} className="mla-consent" role="region" aria-label="Optional visit counting" data-testid="analytics-consent">
       <p className="mla-consent-copy">
         <strong>May I count visits to these public pages?</strong> It helps me see whether families find this site useful. Story pages, names, emails and anything typed in setup are never counted.{' '}
         <Link to="/privacy" className="mla-consent-link" data-testid="analytics-privacy-link">Privacy note</Link>
