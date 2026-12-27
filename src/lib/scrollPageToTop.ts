@@ -3,7 +3,7 @@
  *  so this uses an instant jump and repeats it after the next paint. */
 export function scrollPageToTop() {
   const jump = () => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
     document.documentElement.scrollTop = 0
     document.body.scrollTop = 0
     const roots = document.querySelectorAll<HTMLElement>('[data-scroll-root], .reader-page, .book-page, .qs-room')

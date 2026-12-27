@@ -357,6 +357,7 @@ export function SetupPage() {
                     <li>Ad trackers.</li>
                   </ul>
                   <p className="qs-strong-line">We never sell your family's data, and we never train AI models on your child.</p>
+                  {IS_SHOWCASE ? <p className="qs-helper" data-testid="setup-privacy-note-link">Curious about optional visit counting on the public pages? Read the <Link to="/privacy">privacy note</Link>.</p> : null}
                 </div>
               </div>
               <div className="qs-privacy-sub">

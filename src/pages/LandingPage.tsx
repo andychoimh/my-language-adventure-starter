@@ -153,6 +153,8 @@ export function LandingPage() {
           Shared under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
           <span aria-hidden="true"> · </span>
           <a href={SUBSTACK_URL} target="_blank" rel="noreferrer">Don't Ask the Bot First</a>
+          <span aria-hidden="true"> · </span>
+          <Link to="/privacy" data-testid="footer-privacy-link">Privacy note</Link>
         </p>
       </footer>
     </div>

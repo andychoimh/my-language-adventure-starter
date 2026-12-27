@@ -23,6 +23,20 @@ if (process.env.VITE_SITE_MODE === 'public-showcase') {
   let worker = readFileSync(workerPath, 'utf8')
   worker = worker.replace('\n  "X-Robots-Tag": "noindex, nofollow",', '')
   worker = worker.replace('User-agent: *\\nDisallow: /\\n', 'User-agent: *\\nAllow: /\\n')
+  // Let the consent-gated GA4 tag load and send hits on the public showcase only.
+  // Family-home builds keep the stricter policy, since they never load analytics.
+  const cspEdits = [
+    ["script-src 'self' https://static.cloudflareinsights.com", "script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com"],
+    ["connect-src 'self' https://cloudflareinsights.com https://static.cloudflareinsights.com", "connect-src 'self' https://cloudflareinsights.com https://static.cloudflareinsights.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com"],
+    ["img-src 'self' data: blob:", "img-src 'self' data: blob: https://www.googletagmanager.com https://*.google-analytics.com"],
+  ]
+  for (const [from, to] of cspEdits) {
+    if (!worker.includes(from)) {
+      console.error('prepare-pages: CSP directive not found, cannot allow GA4: ' + from)
+      process.exit(1)
+    }
+    worker = worker.replace(from, to)
+  }
   writeFileSync(workerPath, worker)
   for (const name of ['dist/index.html', 'dist/200.html']) {
     if (!existsSync(name)) continue
