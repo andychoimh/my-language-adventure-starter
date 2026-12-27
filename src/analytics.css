@@ -1,0 +1,43 @@
+/* Optional visit counting banner and privacy note. Public showcase pages only. */
+.mla-consent {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 14px;
+  background: #fffdf8;
+  color: #2b2118;
+  border: 1px solid #d9c4a3;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(60, 40, 20, 0.18);
+  font-family: var(--font-en);
+}
+.mla-consent-title { margin: 0 0 4px; font-weight: 700; font-size: 0.98rem; color: #5a3a22; }
+.mla-consent-copy { margin: 0 0 10px; font-size: 0.88rem; line-height: 1.4; }
+.mla-consent-copy strong { color: #5a3a22; }
+.mla-consent-link { color: #7a3b1e; text-underline-offset: 3px; font-weight: 600; }
+.mla-consent-actions { display: flex; gap: 10px; }
+.mla-consent-btn {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #8a3f22;
+  background: transparent;
+  color: #7a3b1e;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mla-consent-btn.is-primary { background: #8a3f22; color: #fffdf9; }
+.mla-consent a:focus-visible, .mla-consent button:focus-visible { outline: 3px solid #d99a2b; outline-offset: 3px; }
+@media (min-width: 720px) {
+  .mla-consent { left: auto; right: 20px; margin: 0; }
+}
+.privacy-main { width: min(720px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 40px; }
+.privacy-main h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.2; }
+.privacy-main h2 { margin-top: 26px; font-size: 1.2rem; }
+.privacy-main p { line-height: 1.6; }
