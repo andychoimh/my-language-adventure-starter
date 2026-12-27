@@ -168,11 +168,14 @@ export function handleRoute(pathname: string, search: string) {
   if (readConsent() !== 'granted' || !measurementId()) return
   const id = measurementId()
   window[`ga-disable-${id}`] = false
+  // gtag sends its own page_view when the tag is configured, even with send_page_view: false.
+  // So only send a manual page_view for later route changes, never on the load that starts the tag.
+  const tagWasLoaded = loaded
   loadTag(path, search)
   if (lastPath === path) return
   const previous = lastPath
   lastPath = path
-  gtag('event', 'page_view', pageParams(path, search))
+  if (tagWasLoaded) gtag('event', 'page_view', pageParams(path, search))
   if (path === '/') track('landing_view')
   if (path === '/demo') track('showcase_opened', { source: 'demo_page' })
   if (path === '/setup') {
