@@ -72,13 +72,13 @@ export function AnalyticsConsent() {
   }
 
   return (
-    <section ref={cardRef} className="mla-consent" role="region" aria-label="Optional visit counting" data-testid="analytics-consent">
+    <section ref={cardRef} className="mla-consent" role="region" aria-label="Optional site analytics" data-testid="analytics-consent">
       <p className="mla-consent-copy">
-        <strong>May I count visits to these public pages?</strong> It helps me see whether families find this site useful. Story pages, names, emails and anything typed in setup are never counted.{' '}
+        <strong>Can we learn from your visit?</strong> With your permission, we'll understand which public pages help most so we can make this better for other parents. Story pages, names, emails and anything you type in setup are never included.{' '}
         <Link to="/privacy" className="mla-consent-link" data-testid="analytics-privacy-link">Privacy note</Link>
       </p>
       <div className="mla-consent-actions">
-        <button type="button" className="mla-consent-btn is-primary" onClick={() => choose('granted')} data-testid="analytics-accept">Yes, count visits</button>
+        <button type="button" className="mla-consent-btn is-primary" onClick={() => choose('granted')} data-testid="analytics-accept">Yes, happy to help</button>
         <button type="button" className="mla-consent-btn" onClick={() => choose('denied')} data-testid="analytics-decline">No thanks</button>
       </div>
     </section>
