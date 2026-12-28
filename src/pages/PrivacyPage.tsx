@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { onConsentChange, readConsent } from '../lib/analytics'
+import { cloudflareBeaconEligible, onConsentChange, readConsent } from '../lib/analytics'
 import { OPEN_CONSENT_EVENT } from '../components/AnalyticsConsent'
 import '../landing.css'
 import '../analytics.css'
@@ -30,7 +30,13 @@ export function PrivacyPage() {
         <h1>What this site counts, and what it never counts</h1>
         <h2>Optional visit counting</h2>
         <p>If you say yes, I use Google Analytics to count visits to the public pages: the welcome page, the demo shelf, and parent setup. It tells me which pages families open, where they came from, and where setup feels confusing.</p>
-        <p>Nothing from Google Analytics loads until you say yes. If you say no thanks, nothing is counted.</p>
+        <p>Nothing from Google Analytics loads until you say yes. If you say no thanks, Google Analytics counts nothing.</p>
+        {cloudflareBeaconEligible() ? (
+          <>
+            <h2>A simple visit count on this test site</h2>
+            <p>On this test version of the site, I also use Cloudflare Web Analytics on the same public pages. It uses no cookies and does not follow you around. It gives me a simple count of visits, including visits from families who say no thanks to Google Analytics, so I can tell low interest apart from low consent.</p>
+          </>
+        ) : null}
         <h2>Never inside the story</h2>
         <p>Visit counting never runs inside the demo story pages, Parent Controls, or any family's private storybook site.</p>
         <h2>Never names or typed answers</h2>

@@ -6,6 +6,7 @@ import {
   installListeners,
   isReviewHost,
   measurementId,
+  noteConsentAccepted,
   onConsentChange,
   readConsent,
   writeConsent,
@@ -67,6 +68,7 @@ export function AnalyticsConsent() {
     setReopened(false)
     writeConsent(value)
     handleRoute(pathname, search)
+    if (value === 'granted') noteConsentAccepted()
   }
 
   return (
