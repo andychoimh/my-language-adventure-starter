@@ -3,7 +3,7 @@
 // Hard rules:
 // - Only public-showcase builds (VITE_SITE_MODE=public-showcase). Family-home builds never load analytics.
 // - Only the public pages: /, /demo, /setup, /privacy. Never the reader, /settings, /parent-preview or /s/ links.
-// - Nothing from Google loads until the visitor taps "Yes, count visits".
+// - Nothing from Google loads until the visitor taps "Yes, happy to help".
 // - Events carry fixed labels only. Page locations are rebuilt from origin + path + UTM tags, never raw query strings.
 import { IS_SHOWCASE } from './siteMode'
 
@@ -160,7 +160,7 @@ export function track(event: string, params: Params = {}, options: TrackOptions 
   gtag('event', event, { ...params, ...extra, ...pageParams(window.location.pathname, window.location.search) })
 }
 
-/** Right after the visitor taps "Yes, count visits". Declines are never sent to Google. */
+/** Right after the visitor taps "Yes, happy to help". Declines are never sent to Google. */
 export function noteConsentAccepted() {
   track('consent_choice', { choice: 'accepted' })
 }
