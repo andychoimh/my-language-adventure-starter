@@ -52,3 +52,6 @@ html.mla-consent-open body { padding-bottom: var(--mla-consent-space, 0px); }
 /* Fill short pages so no bare background band shows under the footer. */
 .privacy-page { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 .privacy-page .privacy-main { flex: 1 0 auto; }
+
+/* The consent banner reserves space below the page; keep it paper-coloured on the privacy page. */
+body:has(.privacy-page) { background: var(--paper); }
