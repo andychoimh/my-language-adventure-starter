@@ -11,7 +11,7 @@ export function PrivacyPage() {
   const [, setTick] = useState(0)
   useEffect(() => onConsentChange(() => setTick((t) => t + 1)), [])
   const consent = readConsent()
-  const choice = consent === 'granted' ? 'You said yes to visit counting.' : consent === 'denied' ? 'You said no thanks to visit counting.' : 'You have not chosen yet.'
+  const choice = consent === 'granted' ? 'You said yes to sharing your visit.' : consent === 'denied' ? 'You said no thanks to sharing your visit.' : 'You have not chosen yet.'
   return (
     <div className="lp privacy-page" data-testid="privacy-page">
       <header className="lp-top">
@@ -28,9 +28,9 @@ export function PrivacyPage() {
       <main className="privacy-main">
         <p className="lp-eyebrow">Privacy note</p>
         <h1>What this site counts, and what it never counts</h1>
-        <h2>Optional visit counting</h2>
-        <p>If you say yes, I use Google Analytics to count visits to the public pages: the welcome page, the demo shelf, and parent setup. It tells me which pages families open, where they came from, and where setup feels confusing.</p>
-        <p>Nothing from Google Analytics loads until you say yes. If you say no thanks, Google Analytics counts nothing.</p>
+        <h2>Learning from your visit</h2>
+        <p>If you say yes, I use Google Analytics to learn from visits to the public pages: the welcome page, the demo shelf, and parent setup. It helps me understand which pages families open, where they came from, and where setup feels confusing, so I can make this better for other parents.</p>
+        <p>Nothing from Google Analytics loads until you say yes. If you say no thanks, Google Analytics learns nothing from your visit.</p>
         {cloudflareBeaconEligible() ? (
           <>
             <h2>{isLiveHost() ? 'A simple visit count' : 'A simple visit count on this test site'}</h2>
@@ -38,7 +38,7 @@ export function PrivacyPage() {
           </>
         ) : null}
         <h2>Never inside the story</h2>
-        <p>Visit counting never runs inside the demo story pages, Parent Controls, or any family's private storybook site.</p>
+        <p>Google Analytics never runs inside the demo story pages, Parent Controls, or any family's private storybook site.</p>
         <h2>Never names or typed answers</h2>
         <p>I never send names, emails, or anything you type during setup to analytics. There are no ads, and visit data is never sold.</p>
         <h2>Your choice</h2>
