@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { cloudflareBeaconEligible, onConsentChange, readConsent } from '../lib/analytics'
+import { cloudflareBeaconEligible, isLiveHost, onConsentChange, readConsent } from '../lib/analytics'
 import { OPEN_CONSENT_EVENT } from '../components/AnalyticsConsent'
 import '../landing.css'
 import '../analytics.css'
@@ -33,8 +33,8 @@ export function PrivacyPage() {
         <p>Nothing from Google Analytics loads until you say yes. If you say no thanks, Google Analytics counts nothing.</p>
         {cloudflareBeaconEligible() ? (
           <>
-            <h2>A simple visit count on this test site</h2>
-            <p>On this test version of the site, I also use Cloudflare Web Analytics on the same public pages. It uses no cookies and does not follow you around. It gives me a simple count of visits, including visits from families who say no thanks to Google Analytics, so I can tell low interest apart from low consent.</p>
+            <h2>{isLiveHost() ? 'A simple visit count' : 'A simple visit count on this test site'}</h2>
+            <p>{isLiveHost() ? 'I also use' : 'On this test version of the site, I also use'} Cloudflare Web Analytics on the same public pages. It uses no cookies and does not follow you around. It gives me a simple count of visits, including visits from families who say no thanks to Google Analytics, so I can tell low interest apart from low consent.</p>
           </>
         ) : null}
         <h2>Never inside the story</h2>

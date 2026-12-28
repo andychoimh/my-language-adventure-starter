@@ -18,7 +18,7 @@ declare global {
   interface Window {
     dataLayer?: unknown[]
     gtag?: (...args: unknown[]) => void
-    __MLA_ANALYTICS__?: { gaMeasurementId?: string; cfBeaconToken?: string }
+    __MLA_ANALYTICS__?: { gaMeasurementId?: string; cfBeaconToken?: string; cfBeaconTokenLive?: string }
     [key: `ga-disable-${string}`]: boolean | undefined
   }
 }
@@ -463,12 +463,21 @@ function checkSetupValidation() {
   fire('waitlist', Boolean(waitlistNote), 'waitlist_email', 4)
 }
 
-// Cloudflare Web Analytics: cookieless visit counts, staging host only, public pages only.
+// Cloudflare Web Analytics: cookieless visit counts, on the staging and live hosts only, public pages only.
 // It does not depend on the Google Analytics choice, so it shows how many visitors arrive in total.
-const CF_BEACON_HOSTS = ['staging-landing.mylanguageadventure-public.pages.dev']
+const CF_STAGING_HOSTS = ['staging-landing.mylanguageadventure-public.pages.dev']
+const CF_LIVE_HOSTS = ['mylanguageadventure.com', 'www.mylanguageadventure.com']
+const CF_BEACON_HOSTS = [...CF_STAGING_HOSTS, ...CF_LIVE_HOSTS]
+
+/** True on the live site hostnames, where the privacy note should not call this a test site. */
+export function isLiveHost(hostname: string = window.location.hostname): boolean {
+  return CF_LIVE_HOSTS.includes(hostname)
+}
 
 function cloudflareToken(): string {
-  const t = typeof window !== 'undefined' ? window.__MLA_ANALYTICS__?.cfBeaconToken : ''
+  const cfg = typeof window !== 'undefined' ? window.__MLA_ANALYTICS__ : undefined
+  const host = typeof window !== 'undefined' ? window.location.hostname : ''
+  const t = CF_LIVE_HOSTS.includes(host) ? cfg?.cfBeaconTokenLive : CF_STAGING_HOSTS.includes(host) ? cfg?.cfBeaconToken : ''
   return /^[a-f0-9]{32}$/.test(String(t || '')) ? String(t) : ''
 }
 
