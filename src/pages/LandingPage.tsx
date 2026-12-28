@@ -123,18 +123,18 @@ export function LandingPage() {
         <section className="lp-section lp-about" id="why" aria-labelledby="lp-why-title">
           <div className="lp-about-copy">
             <p className="lp-eyebrow">Who I am and why I built this</p>
-            <h2 id="lp-why-title">Built by a dad, at our own dining table</h2>
+            <h2 id="lp-why-title">Built by a dad for his own two kids</h2>
             <p>I'm Andy Choi, a dad of two in Singapore. I want my kids to grow up learning how to use AI the right way, and this is my starter project to show them how useful AI can be when it is done properly.</p>
             <p>Both of my kids were great at Chinese in preschool. Then primary school started, English took over the day, and their interest in reading Chinese kept sliding. School already gave them plenty of homework, and I did not want to put them in tuition. I wanted them to build their language skills through a love of reading.</p>
             <p>Normal Chinese storybooks were no easier. A book they would actually pick up could be too hard by page two, and a few unfamiliar characters in one paragraph were enough for them to lose the plot and shut the book. I built My Language Adventure because I wanted them to have a reason to enjoy opening a Chinese story at night.</p>
           </div>
           <figure className="lp-about-portrait">
-            <img src="/images/family-dining-table.jpg" alt="Andy Choi and his family gathered around their wooden dining table with an open illustrated storybook" width={1000} height={750} decoding="async" />
+            <img src="/images/family-dining-table.jpg" alt="Andy Choi and his family gathered together with an open illustrated storybook" width={1000} height={750} decoding="async" />
           </figure>
         </section>
 
         <section className="lp-section lp-substack" id="substack" aria-labelledby="lp-substack-title">
-          <p className="lp-eyebrow">From the same dining table</p>
+          <p className="lp-eyebrow">From the same dad</p>
           <h2 id="lp-substack-title">Don't Ask the Bot First</h2>
           <p>Don't Ask the Bot First is my free Substack of field notes and playbooks on raising kids who use AI as a thinking partner, not a shortcut.</p>
           <a className="lp-btn lp-btn-ghost" href={SUBSTACK_URL} target="_blank" rel="noreferrer" data-testid="substack-link">Read Don't Ask the Bot First</a>

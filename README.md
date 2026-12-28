@@ -81,7 +81,7 @@ npm run polish -- --prompt src/pages/HomePage.tsx
 - Always kid-safe: no gore, no cruelty, and no open AI chat with your child.
 - Choices have honest, age-safe consequences.
 - Companions may kindly disagree. No automatic praise.
-- Every chapter ends cleanly, with a spark for the dinner table.
+- Every chapter ends cleanly, with a spark for real life.
 - Nothing reaches your child until you have previewed it.
 
 ## Voice

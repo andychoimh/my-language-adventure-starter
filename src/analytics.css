@@ -48,3 +48,7 @@ html.mla-consent-open body { padding-bottom: var(--mla-consent-space, 0px); }
   .mla-consent-actions { flex-direction: column; }
   .mla-consent-btn { flex: 0 0 auto; width: 100%; white-space: nowrap; }
 }
+
+/* Fill short pages so no bare background band shows under the footer. */
+.privacy-page { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.privacy-page .privacy-main { flex: 1 0 auto; }

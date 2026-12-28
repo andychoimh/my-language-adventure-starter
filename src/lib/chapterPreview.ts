@@ -151,7 +151,7 @@ export function previewChecklist(reader: ReaderRecord): ChecklistBadge[] {
       id: 'hard-stop',
       label: 'Hard stop',
       passed: p7.hardChapterStop && !p7.infiniteScroll,
-      detail: 'The chapter ends on purpose and leaves a spark for the dinner table.',
+      detail: 'The chapter ends on purpose and leaves a spark for real life.',
     },
     {
       id: 'red-lines',

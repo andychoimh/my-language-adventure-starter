@@ -527,8 +527,8 @@ export function SetupPage() {
                   <p>Story companions can kindly disagree, ask "are you sure?", or point out a clue the hero missed. There is no automatic praise. When praise comes, it is specific and earned, and a mistake becomes a curious question rather than a pat on the head.</p>
                 </div>
                 <div>
-                  <h2 className="qs-pillar-head">A clean ending and a dinner-table spark</h2>
-                  <p>Every chapter ends on purpose. No streaks, no loot boxes, no infinite scroll. Each ending leaves a small spark for real life, like asking "why did you choose that?" once the screen is closed, or trying one story word at the dinner table.</p>
+                  <h2 className="qs-pillar-head">A clean ending and a spark for real life</h2>
+                  <p>Every chapter ends on purpose. No streaks, no loot boxes, no infinite scroll. Each ending leaves a small spark for real life, like asking "why did you choose that?" once the screen is closed, or trying one story word out loud later that day.</p>
                 </div>
               </div>
             </details>
