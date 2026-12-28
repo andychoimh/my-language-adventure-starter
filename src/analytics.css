@@ -43,3 +43,8 @@
 .privacy-main p { line-height: 1.6; }
 html.mla-consent-open { scroll-padding-bottom: var(--mla-consent-space, 0px); }
 html.mla-consent-open body { padding-bottom: var(--mla-consent-space, 0px); }
+/* The longer accept label needs the full card width on narrow phones, so the two buttons stack there. */
+@media (max-width: 419px) {
+  .mla-consent-actions { flex-direction: column; }
+  .mla-consent-btn { flex: 0 0 auto; width: 100%; white-space: nowrap; }
+}
