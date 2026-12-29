@@ -14,7 +14,6 @@ import {
   targetLanguageNamePlaceholder,
 } from '../lib/quickSetupRubric'
 import {
-  DIGEST_CADENCES,
   buildAiKickoffPrompt,
   buildChatOnlyStoryPrompt,
   buildLocalInteractiveStorybookPrompt,
@@ -26,12 +25,9 @@ import {
   deleteWorkspace,
   workspaceWasCleared,
   workspaceFromFamilyConfig,
-  isValidEmail,
   loadWorkspace,
   saveWorkspace,
-  updateParentAccount,
   updateReaderChoices,
-  type DigestCadence,
   type FamilyWorkspace,
 } from '../lib/familyWorkspace'
 import { previewChecklist, settingsChapterPreview } from '../lib/chapterPreview'
@@ -86,13 +82,11 @@ export function SettingsPage() {
     return workspaceFromFamilyConfig(getFamilyConfig())
   })
   const [activeId, setActiveId] = useState<string | null>(() => params.get('reader'))
-  const [emailDraft, setEmailDraft] = useState(() => (loadWorkspace() ?? (workspaceWasCleared() ? null : workspaceFromFamilyConfig(getFamilyConfig())))?.parentAccount.email ?? '')
   const [pinDraft, setPinDraft] = useState('')
   const [currentPinDraft, setCurrentPinDraft] = useState('')
   const [pinSaving, setPinSaving] = useState(false)
   const [showPin, setShowPin] = useState(false)
   const [pinNote, setPinNote] = useState('')
-  const [emailNote, setEmailNote] = useState('')
   const [revisionNote, setRevisionNote] = useState('')
   const [holdOpen, setHoldOpen] = useState(false)
   const [deleteStage, setDeleteStage] = useState<'idle' | 'confirm'>('idle')
@@ -156,19 +150,6 @@ export function SettingsPage() {
   const badges = previewChecklist(reader)
   const status = reader.preview.status
 
-  const saveEmail = () => {
-    if (!emailDraft.trim() && workspace.parentAccount.digestCadence === 'paused') {
-      setEmailNote('')
-      commit(updateParentAccount(workspace, { email: '' }), 'Parent email cleared. Notes are paused, so no email is needed.')
-      return
-    }
-    if (!isValidEmail(emailDraft)) {
-      setEmailNote('That email does not look quite right yet. Something like name@example.com works nicely.')
-      return
-    }
-    setEmailNote('')
-    commit(updateParentAccount(workspace, { email: emailDraft }), 'Your parent email is updated.')
-  }
 
   const savePin = async () => {
     if (pinSaving) return
@@ -371,14 +352,14 @@ export function SettingsPage() {
           <section className="st-sub" aria-labelledby="qs-reader-title" data-testid="reader-settings">
             <h3 className="st-sub-title" id="qs-reader-title">About {readerName}</h3>
             <p className="qs-helper" data-testid="reader-name-summary">
-              {c.nickname || 'Your reader'} on the shelf and in your reading notes
+              {c.nickname || 'Your reader'} on the shelf and around the site
               {c.targetLanguageName ? <> · <span lang={chinese ? c.language : undefined}>{c.targetLanguageName}</span> inside the story</> : ' · a friendly story name inside the story, until you add one'}
             </p>
             <div className="qs-inline-grid qs-name-grid" data-testid="settings-name-fields">
               <label className="qs-field">
                 <span className="qs-label">Name or nickname (English)</span>
                 <input type="text" value={c.nickname} maxLength={24} autoComplete="off" onChange={(e) => edit({ nickname: e.target.value })} data-testid="settings-nickname" />
-                <span className="qs-helper">Used on the shelf, around the site, and in your Parent Reading Notes. First name or a fun nickname only. Markup characters are gently left out.</span>
+                <span className="qs-helper">Used on the shelf and around the site. First name or a fun nickname only. Markup characters are gently left out.</span>
               </label>
               <label className="qs-field">
                 <span className="qs-label">{targetLanguageNameLabel(c.language)} <span className="qs-optional">(optional)</span></span>
@@ -454,25 +435,9 @@ export function SettingsPage() {
           <h2 className="st-section-title">Settings shared by your whole family</h2>
           <p className="st-section-lede">These apply to every child, no matter which child is reading.</p>
           <section className="qs-card qs-account st-family-card" aria-labelledby="qs-email-title" data-testid="email-settings">
-            <p className="qs-eyebrow">Parent Reading Notes</p>
-            <h2 id="qs-email-title">Your email and how often we write</h2>
-            <label className="qs-field">
-              <span className="qs-label">Parent email</span>
-              <div className="qs-email-row">
-                <input type="email" inputMode="email" value={emailDraft} maxLength={254} autoComplete="email" onChange={(e) => { setEmailDraft(e.target.value); setEmailNote('') }} data-testid="settings-email" />
-                <button type="button" className="qs-copy" onClick={saveEmail} data-testid="save-email-btn">Save email</button>
-              </div>
-              <span className="qs-helper">Only used for your family's reading notes. Never sold, never shared.</span>
-              {emailNote ? <span className="qs-nudge" role="status" data-testid="email-note">{emailNote}</span> : null}
-            </label>
-            <div className="qs-pills" role="group" aria-label="Reading note cadence">
-              {DIGEST_CADENCES.map((d) => (
-                <button key={d.id} type="button" className={'qs-pill' + (workspace.parentAccount.digestCadence === d.id ? ' is-on' : '')} aria-pressed={workspace.parentAccount.digestCadence === d.id} onClick={() => commit(updateParentAccount(workspace, { digestCadence: d.id as DigestCadence }), d.id === 'paused' ? 'Parent Reading Notes are paused. Switch them back on whenever you like.' : 'Your reading note rhythm is updated.')} data-testid={'settings-cadence-' + d.id}>
-                  <span className="qs-pill-main">{d.id === 'paused' ? 'Pause parent emails' : d.label}</span>
-                  <span className="qs-pill-sub">{d.hint}</span>
-                </button>
-              ))}
-            </div>
+            <p className="qs-eyebrow">Parent access</p>
+            <h2 id="qs-email-title">{IS_SHOWCASE ? 'Your setup stays with you' : 'Your Parent PIN'}</h2>
+            <p className="qs-helper">{IS_SHOWCASE ? 'Everything you set up here stays in this browser, ready for your AI app whenever you copy your prompts again.' : 'Your Parent PIN keeps the Parent Panel and Parent Settings for grown-ups only.'}</p>
             {IS_SHOWCASE ? null : (
             <div className="qs-field qs-pin-field" data-testid="pin-change">
               <span className="qs-label">Change your Parent PIN</span>
@@ -535,7 +500,6 @@ export function SettingsPage() {
                 <ul data-testid="delete-what-list">
                   <li>The reader {nicknameList.length > 1 ? 'profiles' : 'profile'} for {nicknameList.join(' and ')}, including age, reading comfort, and story vibes.</li>
                   <li>Your family's values, faith or philosophy note, and red lines.</li>
-                  <li>Your parent email ({workspace.parentAccount.email}) and reading note rhythm.</li>
                   <li>Chapter preview decisions and the compiled build instructions.</li>
                 </ul>
                 <p className="qs-strong-line">This cannot be undone.</p>

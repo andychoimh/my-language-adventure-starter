@@ -284,7 +284,7 @@ export type ParentAccountInput = { email: string; digestCadence: DigestCadence; 
  */
 export function emailProblem(email: string, cadence: DigestCadence): string | null {
   const clean = normalizeEmail(email)
-  if (!clean) return cadence === 'paused' ? null : 'Please pop in a parent email like name@example.com, so your reading notes know where to go.'
+  if (!clean) return cadence === 'paused' ? null : 'Please pop in a parent email like name@example.com.'
   if (!isValidEmail(clean)) return 'That email does not look quite right yet. Something like name@example.com works nicely.'
   return null
 }
@@ -473,7 +473,7 @@ export function buildFamilySiteSpec(ws: FamilyWorkspace) {
       digestCadence: ws.parentAccount.digestCadence,
       digestCadenceLabel: cadence.label,
       digestPaused: ws.parentAccount.digestCadence === 'paused',
-      emailUse: 'Only for this family\'s Parent Reading Notes. Never sold, never shared.',
+      emailUse: 'Kept only for this family\'s own setup, if a parent saved one. Never sold, never shared.',
       consentTimestamp: ws.parentAccount.consentConfirmedAt,
       facilitatorRole: 'parent_or_guardian' as const,
       parentPin: isFourDigitPin(ws.parentAccount.parentPin) ? ws.parentAccount.parentPin : DEFAULT_PARENT_PIN,
@@ -490,7 +490,7 @@ export function buildFamilySiteSpec(ws: FamilyWorkspace) {
         storyEdge: r.choices.storyEdge,
         avoidTopics: mergeAvoidFor(r.choices),
         nameUse: {
-          nickname: 'English or home name, shown on the shelf, around the site, and in Parent Reading Notes.',
+          nickname: 'English or home name, shown on the shelf and around the site.',
           targetLanguageName: 'Story-language name, used inside the story chapters where the child is the hero.',
         },
         rubric: compileRubric(r.choices),
