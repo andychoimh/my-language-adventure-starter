@@ -1,5 +1,6 @@
 // Landing page voice and parent spine checks (source level).
 import { readFileSync } from 'node:fs'
+import { carouselSwipe } from '../src/components/carouselSwipe'
 
 const home = readFileSync('src/pages/HomePage.tsx', 'utf8')
 const css = readFileSync('src/styles.css', 'utf8')
@@ -27,6 +28,20 @@ check('parent note has a close control', home.includes('parent-note-close'))
 check('meta description names the product correctly', html.includes('My Language Adventure') && !html.includes('Chinese Storybook'))
 check('README links the voice guide', readme.includes('docs/VOICE-AND-TONALITY.md'))
 check('voice guide frames the product', voice.includes('pick-your-own-adventure Chinese storybook'))
+
+const swipeStart = { x: 180, y: 300, scrollY: 500 }
+const swipe = (dx: number, dy: number, scroll = 0) =>
+  carouselSwipe(swipeStart, { x: 180 + dx, y: 300 + dy, scrollY: 500 + scroll })
+
+check('carousel swipe left goes to next slide', swipe(-100, 0) === 1)
+check('carousel swipe right goes to previous slide', swipe(100, 0) === -1)
+check('carousel accepts 60px horizontal swipes', swipe(-60, 0) === 1 && swipe(60, 0) === -1)
+check('carousel accepts horizontal movement exactly twice the vertical movement', swipe(-60, 30) === 1 && swipe(80, -40) === -1)
+check('carousel ignores taps and short swipes', swipe(0, 0) === 0 && swipe(45, 0) === 0 && swipe(-59, 0) === 0)
+check('carousel ignores vertical scrolling with sideways drift', swipe(45, -150) === 0 && swipe(-45, 150) === 0)
+check('carousel ignores diagonal gestures', swipe(100, 51) === 0 && swipe(-100, -80) === 0)
+check('carousel ignores gestures during which the page scrolled', swipe(100, 0, 20) === 0 && swipe(-100, 5, -1) === 0)
+check('carousel ignores invalid coordinates', swipe(Number.NaN, 0) === 0)
 
 const dash = String.fromCharCode(0x2014)
 for (const [name, text] of [['HomePage', home], ['index.html', html], ['voice guide', voice], ['README', readme]] as const) {
