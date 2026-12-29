@@ -13,7 +13,7 @@
     "digestCadence": "weekly",
     "digestCadenceLabel": "Once a week, on Sunday",
     "digestPaused": false,
-    "emailUse": "Only for this family's Parent Reading Notes. Never sold, never shared.",
+    "emailUse": "Kept only for this family's own setup, if a parent saved one. Never sold, never shared.",
     "consentTimestamp": "2026-12-23T04:00:00.000Z",
     "facilitatorRole": "parent_or_guardian"
   },
@@ -31,7 +31,7 @@
           "Ghosts"
         ],
         "nameUse": {
-          "nickname": "English or home name, shown on the shelf, around the site, and in Parent Reading Notes.",
+          "nickname": "English or home name, shown on the shelf and around the site.",
           "targetLanguageName": "Story-language name, used inside the story chapters where the child is the hero."
         },
         "rubric": {
@@ -195,7 +195,7 @@
           "Dark places"
         ],
         "nameUse": {
-          "nickname": "English or home name, shown on the shelf, around the site, and in Parent Reading Notes.",
+          "nickname": "English or home name, shown on the shelf and around the site.",
           "targetLanguageName": "Story-language name, used inside the story chapters where the child is the hero."
         },
         "rubric": {

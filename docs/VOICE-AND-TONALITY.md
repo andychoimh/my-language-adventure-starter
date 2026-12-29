@@ -1,6 +1,6 @@
 # My Language Adventure: Voice and Tonality
 
-This is the single source of truth for how **My Language Adventure** sounds on every surface: the bookshelf landing page, UI labels and instructions, in-story prompts, parent notes, and the weekly Parent Reading Note emails. Before any copy ships, read it against this guide.
+This is the single source of truth for how **My Language Adventure** sounds on every surface: the bookshelf landing page, UI labels and instructions, in-story prompts, and parent notes. Before any copy ships, read it against this guide.
 
 ## What the product is
 
@@ -62,7 +62,9 @@ The Parent Reading Note v2 opener is the reference sound:
 | Lookup lane. Any Chinese word can be tapped for pinyin, English, a simple gloss, and sound. | If a word feels tricky, they can tap it for the pinyin, the meaning, and a little audio, without breaking the spell of the story. |
 | Stop on purpose. Each chapter ends. There is no next-chapter loop, no streak, and no scoreboard. | When a chapter ends, it ends. No streaks, no scores, nothing to keep up with. |
 
-### Parent Reading Note emails
+### Parent Reading Note emails (hosted online version only)
+
+Parent Reading Note emails are not part of the self-hosted paths, where families use their own AI app. This section is kept only as a voice reference for the hosted online version.
 
 | Instead of this | Write this |
 | --- | --- |

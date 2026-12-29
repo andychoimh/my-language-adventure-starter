@@ -1,4 +1,9 @@
-// Daily 9 PM read-only progress stock-take and twice-weekly parent email digest builder.
+// Daily 9 PM read-only progress stock-take for a self-hosted Family website.
+//
+// Parent Reading Note emails are not part of the Family website flow. Families on the
+// self-hosted paths use their own AI app, and nothing here sends email. The digest fields
+// stay in the JSON report only so older saved preferences and tests keep working, and the
+// human-readable output below no longer prints a digest.
 // Usage: node scripts/daily-stocktake.mjs [--date YYYY-MM-DD] [--dry-run] [--summary-file path] [--json]
 //        node scripts/daily-stocktake.mjs --mark-digest-sent [--date YYYY-MM-DD]
 //
@@ -513,9 +518,6 @@ async function main() {
   for (const r of Object.values(report.readers)) {
     console.log(`\n[${r.childName}] segment=${r.segmentStatus} | activity=${r.activityBucket} | last=${r.latestCompletedChapter || 'none'} | pick=${r.lastLockedPick || 'none'} | next=${r.currentChapterId || r.upNextLabel || 'none'}`)
     console.log(`  tappedWords: ${r.tappedWordsLatest.length ? r.tappedWordsLatest.join(', ') : '(none logged)'}`)
-  }
-  if (report.digestDue && report.emailSubject) {
-    console.log(`\n--- EMAIL DIGEST READY ---\nSubject: ${report.emailSubject}\n\n${report.emailText}`)
   }
 }
 

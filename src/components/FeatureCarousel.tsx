@@ -1,3 +1,4 @@
+import { carouselSwipe, type CarouselTouchStart } from './carouselSwipe'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 
 export type FeatureSlide = {
@@ -15,7 +16,7 @@ export function FeatureCarousel({ slides }: { slides: FeatureSlide[] }) {
   const [index, setIndex] = useState(0)
   const [reduced, setReduced] = useState(false)
   const stripRef = useRef<HTMLDivElement | null>(null)
-  const touchX = useRef<number | null>(null)
+  const touchStart = useRef<CarouselTouchStart | null>(null)
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
   const baseId = useId()
   const slide = slides[index]
@@ -106,15 +107,35 @@ export function FeatureCarousel({ slides }: { slides: FeatureSlide[] }) {
           }
         }}
         onTouchStart={(event) => {
-          touchX.current = event.changedTouches[0]?.clientX ?? null
+          const touch = event.touches[0]
+          if (event.touches.length !== 1 || !touch) {
+            touchStart.current = null
+            return
+          }
+          touchStart.current = {
+            x: touch.clientX,
+            y: touch.clientY,
+            scrollY: window.scrollY,
+            identifier: touch.identifier,
+          }
+        }}
+        onTouchMove={(event) => {
+          const start = touchStart.current
+          if (start && (event.touches.length !== 1 || window.scrollY !== start.scrollY)) {
+            touchStart.current = null
+          }
+        }}
+        onTouchCancel={() => {
+          touchStart.current = null
         }}
         onTouchEnd={(event) => {
-          const start = touchX.current
-          touchX.current = null
-          if (start == null) return
-          const dx = (event.changedTouches[0]?.clientX ?? start) - start
-          if (dx <= -40) go(index + 1)
-          else if (dx >= 40) go(index - 1)
+          const start = touchStart.current
+          touchStart.current = null
+          if (!start || event.touches.length > 0) return
+          const touch = Array.from(event.changedTouches).find((item) => item.identifier === start.identifier)
+          if (!touch) return
+          const step = carouselSwipe(start, { x: touch.clientX, y: touch.clientY, scrollY: window.scrollY })
+          if (step !== 0) go(index + step)
         }}
       >
         <figure className="lp-carousel-media">

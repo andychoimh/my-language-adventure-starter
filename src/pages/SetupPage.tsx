@@ -309,7 +309,7 @@ export function SetupPage() {
       {mode !== 'new' && !builtReaderId ? (
         <p className="qs-mode-banner" data-testid="mode-banner">
           {mode === 'sibling'
-            ? 'Adding another reader to your family. Your email, reading notes, and family values are already filled in.'
+            ? 'Adding another reader to your family. Your family values are already filled in.'
             : 'Starting a fresh story version. Your reader and family values are kept, so change anything you like.'}
         </p>
       ) : null}
@@ -372,7 +372,7 @@ export function SetupPage() {
               </div>
               <div className="qs-privacy-sub">
                 <h3>You stay in charge</h3>
-                <p>Delete your family's story data, or pause parent emails, anytime in two taps.</p>
+                <p>Delete your family's story data anytime, in two taps.</p>
               </div>
             </section>
 
@@ -404,7 +404,7 @@ export function SetupPage() {
                 onChange={(e) => { update({ nickname: e.target.value }); setNudge('') }}
                 data-testid="nickname-input"
               />
-              <span className="qs-helper">Used on the shelf, around the site, and in your Parent Reading Notes. First name or a fun nickname only, please. No last names needed.</span>
+              <span className="qs-helper">Used on the shelf and around the site. First name or a fun nickname only, please. No last names needed.</span>
             </label>
             <label className="qs-field">
               <span className="qs-label">{targetLanguageNameLabel(language.id)} <span className="qs-optional">(optional)</span></span>
@@ -527,8 +527,8 @@ export function SetupPage() {
                   <p>Story companions can kindly disagree, ask "are you sure?", or point out a clue the hero missed. There is no automatic praise. When praise comes, it is specific and earned, and a mistake becomes a curious question rather than a pat on the head.</p>
                 </div>
                 <div>
-                  <h2 className="qs-pillar-head">A clean ending and a dinner-table spark</h2>
-                  <p>Every chapter ends on purpose. No streaks, no loot boxes, no infinite scroll. Each ending leaves a small spark for real life, like asking "why did you choose that?" once the screen is closed, or trying one story word at the dinner table.</p>
+                  <h2 className="qs-pillar-head">A clean ending and a spark for real life</h2>
+                  <p>Every chapter ends on purpose. No streaks, no loot boxes, no infinite scroll. Each ending leaves a small spark for real life, like asking "why did you choose that?" once the screen is closed, or trying one story word out loud later that day.</p>
                 </div>
               </div>
             </details>
@@ -544,7 +544,7 @@ export function SetupPage() {
 
             <section className="qs-card qs-account" aria-labelledby="qs-account-title" data-testid="parent-account-section">
               <h2 id="qs-account-title">A Parent PIN for grown-ups</h2>
-              <p>Pick a 4-digit PIN so only grown-ups can open the Parent Panel and Parent Settings. You can add an email for Parent Reading Notes later, in Parent Settings.</p>
+              <p>Pick a 4-digit PIN so only grown-ups can open the Parent Panel and Parent Settings.</p>
               <label className="qs-field qs-pin-field">
                 <span className="qs-label">Parent PIN (4 digits)</span>
                 <input
@@ -686,7 +686,6 @@ export function SetupPage() {
                     <div><dt>Family site</dt><dd data-testid="spec-slug">{builtSpec.siteProvisioning.slug}</dd></div>
                     <div><dt>Readers</dt><dd>{builtSpec.siteProvisioning.readers.map((r) => r.nickname + (r.targetLanguageName ? ', ' + r.targetLanguageName + ' in the story' : '') + ' (story version ' + r.storyVersion + ')').join(', ')}</dd></div>
                     <div><dt>Story Edge</dt><dd data-testid="spec-story-edge">{builtSpec.siteProvisioning.readers.map((r) => r.nickname + ': ' + r.rubric.pillars.pillar4_familyValuesAndRedLines.storyEdgeLabel).join(', ')}</dd></div>
-                    <div><dt>Parent Reading Notes</dt><dd>{builtSpec.parentAccount.email || 'No email yet'} · {builtSpec.parentAccount.digestCadenceLabel}</dd></div>
                     <div><dt>Parent PIN</dt><dd data-testid="spec-parent-pin">{builtSpec.parentAccount.parentPin ? 'Set (kept private)' : 'Not set yet'}</dd></div>
                     <div><dt>Safety promise</dt><dd>Always kid-safe · nickname only · no open chat · 60-second parent preview · two-tap delete</dd></div>
                   </dl>
